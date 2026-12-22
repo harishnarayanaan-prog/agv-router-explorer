@@ -37,6 +37,17 @@
     </p>
 
     <section class="card">
+      <h2 style="margin-top:0;">0. v3 Corrected Unified Objective Results <span class="badge badge-ok">Dimensionally Consistent</span></h2>
+      <p>
+        Computed with <span class="mono">python/benchmark_runner.py</span> using <span class="mono">J_norm = 0.5(T/2.0) + 0.5(E/5.0)</span>, explicit completion times (<span class="mono">T_elapsed = arrival &minus; start</span>), and bounded <span class="mono">reservation_pressure</span>.
+      </p>
+      <div id="v3-abj-table" class="table-wrap"></div>
+      <div id="v3-ef-table" class="table-wrap"></div>
+      <div id="v3-cong-table" class="table-wrap"></div>
+      <div id="v3-block-box" class="kpi-grid"></div>
+    </section>
+
+    <section class="card">
       <h2 style="margin-top:0;">1. Certified Gap vs Fleet Size (8&times;8 map, 30 seeds)</h2>
       <p>Mean certified gap bound <span class="mono">(C_PP &minus; LB) / LB</span> with 95% CI, comparing <span class="mono">K=1</span> vs <span class="mono">K=10</span> random priority orders.</p>
       <svg id="lb-svg" class="chart" viewBox="0 0 640 250" role="img" aria-label="Certified gap versus fleet size"></svg>
@@ -74,8 +85,8 @@
     </section>
 
     <section class="card">
-      <h2 style="margin-top:0;">7. Lifelong Throughput Test (Phase 4B, 14&times;9 aisle map)</h2>
-      <p>Time-guarded partial run (<span class="mono">H=10</span> step replanning epochs, horizon <span class="mono">200</span> steps, <span class="mono">N=10</span>). Throughput = goals reached per step.</p>
+      <h2 style="margin-top:0;">7. Lifelong Throughput Test <span class="badge badge-assumed">Exploratory / Incomplete (n=3)</span></h2>
+      <p>Time-guarded partial run (<span class="mono">H=10</span> step replanning epochs, horizon <span class="mono">200</span> steps, <span class="mono">N=10</span>, only 3 of 20 paired seeds completed). Throughput = goals reached per step. Insufficient sample size for significance claims.</p>
       <div id="ll-table" class="table-wrap"></div>
     </section>
   </main>
@@ -87,15 +98,20 @@
   <script>
     (async function () {
       try {
-        const [lb, abl, scl, wh, spd, sr, ll] = await Promise.all([
+        const [lb, abl, scl, wh, spd, sr, ll, v3abj, v3ef, v3cong, v3ghi] = await Promise.all([
           fetch("results/lowerbound.json").then(r => r.json()),
           fetch("results/ablation.json").then(r => r.json()),
           fetch("results/scaling.json").then(r => r.json()),
           fetch("results/warehouse.json").then(r => r.json()),
           fetch("results/speed_check.json").then(r => r.json()),
           fetch("results/start_reserve.json").then(r => r.json()),
-          fetch("results/lifelong.json").then(r => r.json())
+          fetch("results/lifelong.json").then(r => r.json()),
+          fetch("results/v3/exp_abj_unified.json").then(r => r.json()),
+          fetch("results/v3/exp_ef_coordination.json").then(r => r.json()),
+          fetch("results/v3/exp_d_congestion.json").then(r => r.json()),
+          fetch("results/v3/exp_ghi_topology_blockage.json").then(r => r.json())
         ]);
+        renderV3(v3abj, v3ef, v3cong, v3ghi);
         renderLB(lb.summary);
         renderAblation(abl.summaries);
         renderScaling(scl.summary);
@@ -243,6 +259,38 @@
         }
         html += "</tbody></table>";
         document.getElementById("ll-table").innerHTML = html;
+      }
+
+      function renderV3(abj, ef, cong, ghi) {
+        let h1 = "<table><thead><tr><th>Scenario</th><th>Variant vs B4_full</th><th>Solved</th><th>n</th><th>&Delta;J_norm % (95% CI)</th><th>&Delta;Energy %</th><th>&Delta;Move Time %</th><th>&Delta;Turns %</th><th>p (Holm)</th></tr></thead><tbody>";
+        for (const scen of ["8x8_N8", "10x10_N14"]) {
+          for (const c of abj.summaries[scen] || []) {
+            h1 += `<tr><td>${scen}</td><td>${c.var}</td><td>${c.var_solved}</td><td>${c.J_norm.n}</td><td class="mono">${c.J_norm.rel_pct.toFixed(2)}% [${c.J_norm.ci_low.toFixed(2)}, ${c.J_norm.ci_high.toFixed(2)}]</td><td class="mono">${c.energy_J.rel_pct.toFixed(2)}%</td><td class="mono">${c.t_move_cont_s.rel_pct.toFixed(2)}%</td><td class="mono">${c.turns.rel_pct.toFixed(2)}%</td><td class="mono">${c.J_norm.p_holm.toExponential(2)}</td></tr>`;
+          }
+        }
+        h1 += "</tbody></table>";
+        document.getElementById("v3-abj-table").innerHTML = h1;
+
+        let h2 = "<table><thead><tr><th>Strategy (8x8, N=10, 20 seeds)</th><th>Solved</th><th>Success %</th><th>Mean J_norm</th><th>Mean Gap % (Max)</th><th>Mean Time (s)</th></tr></thead><tbody>";
+        for (const s of ef.summary || []) {
+          h2 += `<tr><td>${s.strategy}</td><td>${s.solved}/${s.total}</td><td class="mono">${s.success_rate_pct.toFixed(0)}%</td><td class="mono">${s.mean_J_norm.toFixed(2)}</td><td class="mono">${s.mean_gap_pct.toFixed(2)}% (${s.max_gap_pct.toFixed(2)}%)</td><td class="mono">${s.mean_time_s.toFixed(3)}</td></tr>`;
+        }
+        h2 += "</tbody></table>";
+        document.getElementById("v3-ef-table").innerHTML = h2;
+
+        let h3 = "<table><thead><tr><th>Congestion &kappa; vs 0.0 (bounded pressure)</th><th>n</th><th>&Delta;J_norm %</th><th>95% CI</th><th>p (Holm)</th></tr></thead><tbody>";
+        for (const c of cong.comparisons || []) {
+          h3 += `<tr><td>&kappa;=${c.kappa}</td><td>${c.n}</td><td class="mono">${c.rel_pct.toFixed(3)}%</td><td class="mono">[${c.ci_low.toFixed(3)}, ${c.ci_high.toFixed(3)}]</td><td class="mono">${c.p_holm.toFixed(3)}</td></tr>`;
+        }
+        h3 += "</tbody></table>";
+        document.getElementById("v3-cong-table").innerHTML = h3;
+
+        const blk = ghi.exp_i_dynamic_blockage;
+        document.getElementById("v3-block-box").innerHTML = `
+          <div class="kpi"><div class="kpi-label">Dynamic Blockage Recovery</div><div class="kpi-val">${blk.recovered}/${blk.attempted} (${blk.recovery_rate_pct.toFixed(1)}%)</div></div>
+          <div class="kpi"><div class="kpi-label">Mean Replan Time</div><div class="kpi-val">${(blk.mean_replan_time_s * 1000).toFixed(1)} ms</div></div>
+          <div class="kpi"><div class="kpi-label">Extra Energy / Completion</div><div class="kpi-val">+${blk.mean_extra_energy_J.toFixed(1)} J / +${blk.mean_extra_completion_s.toFixed(1)} s</div></div>
+        `;
       }
     })();
   </script>

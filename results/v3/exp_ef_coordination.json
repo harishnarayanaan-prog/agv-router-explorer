@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "version": "3.0",
+    "commit": "343af28",
+    "seeds": [
+      8000,
+      8001,
+      8002,
+      8003,
+      8004,
+      8005,
+      8006,
+      8007,
+      8008,
+      8009,
+      8010,
+      8011,
+      8012,
+      8013,
+      8014,
+      8015,
+      8016,
+      8017,
+      8018,
+      8019
+    ],
+    "completed": true,
+    "elapsed_s": 33.87457269999868
+  },
+  "summary": [
+    {
+      "strategy": "K1_random",
+      "solved": 16,
+      "total": 20,
+      "success_rate_pct": 80.0,
+      "mean_time_s": 0.08871560500001578,
+      "mean_J_norm": 74.90205991788059,
+      "mean_gap_pct": 12.095928612599867,
+      "max_gap_pct": 32.98673584681436
+    },
+    {
+      "strategy": "K2_random",
+      "solved": 17,
+      "total": 20,
+      "success_rate_pct": 85.0,
+      "mean_time_s": 0.1087111550001282,
+      "mean_J_norm": 74.527926585343,
+      "mean_gap_pct": 10.458790428953566,
+      "max_gap_pct": 24.694757746540994
+    },
+    {
+      "strategy": "K5_random",
+      "solved": 18,
+      "total": 20,
+      "success_rate_pct": 90.0,
+      "mean_time_s": 0.16978299000002153,
+      "mean_J_norm": 72.66516331762094,
+      "mean_gap_pct": 7.645513948276705,
+      "max_gap_pct": 18.12421296648898
+    },
+    {
+      "strategy": "K10_random",
+      "solved": 19,
+      "total": 20,
+      "success_rate_pct": 95.0,
+      "mean_time_s": 0.2564547200000561,
+      "mean_J_norm": 73.15394720626651,
+      "mean_gap_pct": 7.497542749543892,
+      "max_gap_pct": 15.693865847541272
+    },
+    {
+      "strategy": "K20_random",
+      "solved": 19,
+      "total": 20,
+      "success_rate_pct": 95.0,
+      "mean_time_s": 0.46467439500002,
+      "mean_J_norm": 72.8205286599006,
+      "mean_gap_pct": 6.996537423320446,
+      "max_gap_pct": 13.399535303015131
+    },
+    {
+      "strategy": "shortest_first",
+      "solved": 15,
+      "total": 20,
+      "success_rate_pct": 75.0,
+      "mean_time_s": 0.09955785500005732,
+      "mean_J_norm": 75.07458672176118,
+      "mean_gap_pct": 13.160797024379104,
+      "max_gap_pct": 33.63440331984057
+    },
+    {
+      "strategy": "longest_first",
+      "solved": 18,
+      "total": 20,
+      "success_rate_pct": 90.0,
+      "mean_time_s": 0.08354141499994512,
+      "mean_J_norm": 76.3216900039335,
+      "mean_gap_pct": 12.926627235026691,
+      "max_gap_pct": 22.01834777494496
+    },
+    {
+      "strategy": "most_constrained",
+      "solved": 17,
+      "total": 20,
+      "success_rate_pct": 85.0,
+      "mean_time_s": 0.0858178699999371,
+      "mean_J_norm": 76.57352418620147,
+      "mean_gap_pct": 13.587054288064486,
+      "max_gap_pct": 24.668778361977264
+    },
+    {
+      "strategy": "K10_plus_repair",
+      "solved": 19,
+      "total": 20,
+      "success_rate_pct": 95.0,
+      "mean_time_s": 0.33290682500019103,
+      "mean_J_norm": 72.98919532656726,
+      "mean_gap_pct": 7.284480382992004,
+      "max_gap_pct": 15.693865847541272
+    }
+  ]
+}

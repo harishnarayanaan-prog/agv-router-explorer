@@ -33,13 +33,13 @@
       Measured results of the unmodified Python planner (<span class="mono">algo.py</span>) on public Moving AI MAPF and SafeLog warehouse graphs, plus the GTernal energy sanity check. <span class="badge badge-assumed">Toy physical parameters</span>
     </p>
     <p style="font-size:0.88rem; color:var(--text-muted);">
-      <strong>Important:</strong> Runtimes are Python on one machine and are <strong>not</strong> comparable to published C++ MAPF solvers. Timeout <span class="mono">t_max = 6(W+H)</span> steps per map; any instance hitting <span class="mono">t_max</span> is reported as a failure. Metric definitions follow POGEMA (Skrynnik et al., NeurIPS 2024): SoC = sum of steps (lower is better), CSR = fraction of instances where all agents reach goals. We do <strong>not</strong> run POGEMA.
+      <strong>Important:</strong> Runtimes are Python on one machine and are <strong>not</strong> comparable to published C++ MAPF solvers. Timeout <span class="mono">t_max = 6(W+H)</span> steps per map; any instance hitting <span class="mono">t_max</span> is reported as a failure. <strong>POGEMA status: reference only — not run</strong> (we adopt its SoC and CSR definitions from Skrynnik et al., NeurIPS 2024, without executing the POGEMA simulator).
     </p>
 
     <section class="card">
       <h2 style="margin-top:0;">1. Moving AI MAPF Benchmark</h2>
       <p>
-        Maps: <span class="mono">empty-16-16</span>, <span class="mono">random-32-32-10</span>, <span class="mono">room-32-32-4</span>, <span class="mono">warehouse-10-20-10-2-1</span> (ODC-By; Stern et al. 2019, SoCS). Note: Moving AI <span class="mono">.scen</span> <span class="mono">optimal_length</span> is 8-connected (octile), whereas our planner is 4-connected (so single-agent distance-only length is slightly larger, e.g. 6 vs 5.41 on <span class="mono">empty-16-16</span>).
+        Maps: <span class="mono">empty-16-16</span>, <span class="mono">random-32-32-10</span>, <span class="mono">room-32-32-4</span>, <span class="mono">warehouse-10-20-10-2-1</span> (ODC-By; Stern et al. 2019, SoCS). Moving AI <span class="mono">.scen</span> <span class="mono">optimal_length</span> is 8-connected (octile), whereas our planner is 4-connected. In v3, we verified our 4-connected planner against an exact 4-connected shortest-path reference on all 4 maps (<span class="mono">6=6</span>, <span class="mono">16=16</span>, <span class="mono">26=26</span>, <span class="mono">174=174</span>).
       </p>
       <div id="mai-table" class="table-wrap"></div>
     </section>

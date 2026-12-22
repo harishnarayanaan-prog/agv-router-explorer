@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "version": "3.0",
+    "commit": "343af28",
+    "completed": true,
+    "elapsed_s": 101.16936979999991
+  },
+  "exp_g_scaling": [
+    {
+      "N": 2,
+      "solved": 15,
+      "total": 15,
+      "mean_time_s": 0.04702949333332072,
+      "mean_J_norm": 17.308126268060615
+    },
+    {
+      "N": 6,
+      "solved": 15,
+      "total": 15,
+      "mean_time_s": 0.28368526666648297,
+      "mean_J_norm": 58.45705653679555
+    },
+    {
+      "N": 10,
+      "solved": 15,
+      "total": 15,
+      "mean_time_s": 0.3365250400001969,
+      "mean_J_norm": 89.40381066021835
+    },
+    {
+      "N": 14,
+      "solved": 14,
+      "total": 15,
+      "mean_time_s": 0.5430360266668383,
+      "mean_J_norm": 136.17260881703086
+    },
+    {
+      "N": 18,
+      "solved": 13,
+      "total": 15,
+      "mean_time_s": 3.342032773333267,
+      "mean_J_norm": 180.59677163723364
+    },
+    {
+      "N": 20,
+      "solved": 15,
+      "total": 15,
+      "mean_time_s": 1.9153613133334146,
+      "mean_J_norm": 204.98915022113158
+    }
+  ],
+  "exp_h_movingai_4conn_checks": [
+    {
+      "map": "empty-16-16",
+      "octile_opt": 5.41421356,
+      "ref_4conn": 6.0,
+      "planned_4conn": 6,
+      "matches_4conn": true
+    },
+    {
+      "map": "random-32-32-10",
+      "octile_opt": 13.65685425,
+      "ref_4conn": 16.0,
+      "planned_4conn": 16,
+      "matches_4conn": true
+    },
+    {
+      "map": "room-32-32-4",
+      "octile_opt": 23.65685425,
+      "ref_4conn": 26.0,
+      "planned_4conn": 26,
+      "matches_4conn": true
+    },
+    {
+      "map": "warehouse-10-20-10-2-1",
+      "octile_opt": 160.52691193,
+      "ref_4conn": 174.0,
+      "planned_4conn": 174,
+      "matches_4conn": true
+    }
+  ],
+  "exp_i_dynamic_blockage": {
+    "attempted": 14,
+    "recovered": 13,
+    "recovery_rate_pct": 92.85714285714286,
+    "mean_replan_time_s": 0.009138371428889513,
+    "mean_extra_energy_J": 10.381937956428184,
+    "mean_extra_completion_s": 8.307692307692308
+  }
+}

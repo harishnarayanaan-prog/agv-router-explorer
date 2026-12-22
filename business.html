@@ -28,9 +28,9 @@
   </header>
 
   <main id="main" class="container">
-    <h1>Business View: Time–Energy Trade-Off Estimator</h1>
+    <h1>Business View: Energy &amp; Operating-Cost Breakdown</h1>
     <div class="banner">
-      <strong>Estimate from a simulation on toy parameters.</strong> All operational inputs below are <em>illustrative assumptions, not measured</em>. Energy is converted from joules via <span class="mono">kWh = J / 3.6&times;10^6</span>.
+      <strong>Estimate from a simulation on toy parameters.</strong> All operational inputs below are <em>illustrative assumptions, not measured</em>. Energy is converted from joules via <span class="mono">kWh = J / 3.6&times;10^6</span>. Energy optimisation is distinct from monetary-cost optimisation; no real commercial savings are claimed.
     </div>
 
     <section class="card">
@@ -49,25 +49,28 @@
           <input id="b-tariff" type="number" min="0" step="0.5" value="8">
         </div>
         <div class="control-item">
+          <label for="b-wear">Battery wear proxy (&#8377; / kWh)</label>
+          <input id="b-wear" type="number" min="0" step="0.5" value="0">
+        </div>
+        <div class="control-item">
           <label for="b-opcost">Operating cost (&#8377; / robot-hour)</label>
           <input id="b-opcost" type="number" min="0" step="5" value="120">
         </div>
         <div class="control-item">
-          <label for="b-preset">Planner comparison preset (from <span class="mono">results/ablation.json</span>)</label>
+          <label for="b-preset">v3 Baseline comparison (<span class="mono">results/v3/exp_abj_unified.json</span>)</label>
           <select id="b-preset">
-            <option value="F_B1_dist">Full (w_e=0.5) vs Distance-only B1</option>
-            <option value="G_fair_B1">Full (w_e=0.5) vs Fair Distance-only B1</option>
-            <option value="C_no_speed">Full (w_e=0.5) vs Fixed Speed (0.5 m/s)</option>
-            <option value="E_B2_turn">Full (w_e=0.5) vs Turn-only B2 (w_e=0)</option>
+            <option value="B1_dist">B4_full (W_t=0.5, W_E=0.5) vs B1_dist (distance-first)</option>
+            <option value="B2_turn">B4_full (W_t=0.5, W_E=0.5) vs B2_turn (turn-only)</option>
+            <option value="B3_fixed_speed">B4_full (W_t=0.5, W_E=0.5) vs B3_fixed_speed (0.5 m/s)</option>
           </select>
         </div>
       </div>
     </section>
 
     <section class="card">
-      <h2 style="margin-top:0;">Measured Simulation Trade-Off &amp; Illustrative Annual Range</h2>
+      <h2 style="margin-top:0;">Separated Physical Energy, Electricity &amp; Operating Cost</h2>
       <p>
-        Notice the time–energy trade-off: for example, fixed speed (<span class="mono">C_no_speed</span>) can be slightly <em>faster</em> in drive time while using <em>more</em> energy than Full (<span class="mono">w_e=0.5</span>), whereas distance-only (<span class="mono">B1</span>) is worse on both time and energy under toy parameters. We report the range across the two tested scenarios (<span class="mono">8&times;8_N8</span> and <span class="mono">10&times;10_N14</span>).
+        Per-run simulated values are scaled to annual fleet operation (300 days/yr) for illustration. Physical energy (J), electrical energy (kWh), electricity cost (&#8377;), battery wear proxy (&#8377;), time cost (&#8377;), and total estimated cost (&#8377;) are shown separately.
       </p>
       <div id="b-output" class="kpi-grid"></div>
       <div id="b-table" class="table-wrap"></div>
@@ -80,17 +83,18 @@
   <script src="app.js"></script>
   <script>
     (async function () {
-      let abl = null;
+      let abj = null;
       try {
-        abl = await fetch("results/ablation.json").then(r => r.json());
+        abj = await fetch("results/v3/exp_abj_unified.json").then(r => r.json());
       } catch (e) {
-        document.getElementById("b-table").innerHTML = "<p>Could not load results/ablation.json.</p>";
+        document.getElementById("b-table").innerHTML = "<p>Could not load results/v3/exp_abj_unified.json.</p>";
         return;
       }
 
       const elFleet = document.getElementById("b-fleet");
       const elHours = document.getElementById("b-hours");
       const elTariff = document.getElementById("b-tariff");
+      const elWear = document.getElementById("b-wear");
       const elOpcost = document.getElementById("b-opcost");
       const elPreset = document.getElementById("b-preset");
 
@@ -98,52 +102,57 @@
         const fleet = Math.max(1, parseFloat(elFleet.value) || 10);
         const hours = Math.max(0.5, parseFloat(elHours.value) || 8);
         const tariff = Math.max(0, parseFloat(elTariff.value) || 8);
+        const wear = Math.max(0, parseFloat(elWear.value) || 0);
         const opcost = Math.max(0, parseFloat(elOpcost.value) || 120);
         const varKey = elPreset.value;
+        const annualRobotHours = fleet * hours * 300;
 
         const rows = [];
         for (const scen of ["8x8_N8", "10x10_N14"]) {
-          const comp = abl.summaries[scen].comparisons.find(c => c.var_key === varKey && c.ref_key === "A_full");
+          const comp = (abj.summaries[scen] || []).find(c => c.var === varKey);
           if (!comp) continue;
-          // In ablation.json, dT_pct and dE_pct are (variant - A_full) / A_full * 100.
-          // So A_full relative to variant is: change = -d / (100 + d) * 100
-          const timeChangePct = -(comp.dT_pct / (100 + comp.dT_pct)) * 100;
-          const energyChangePct = -(comp.dE_pct / (100 + comp.dE_pct)) * 100;
+          const dE_pct = comp.energy_J.rel_pct;
+          const dT_pct = comp.t_move_cont_s.rel_pct;
+          const energyChangePct = -(dE_pct / (100 + dE_pct)) * 100;
+          const timeChangePct = -(dT_pct / (100 + dT_pct)) * 100;
 
-          // Estimate baseline energy per robot-hour from A_full runs in this scenario
-          const seedMap = abl.runs[scen] || {};
-          const runsA = Object.values(seedMap).map(s => s && s.A_full).filter(Boolean);
-          const meanE_J = runsA.reduce((s, r) => s + r.energy, 0) / runsA.length;
-          const meanT_s = runsA.reduce((s, r) => s + r.time, 0) / runsA.length;
+          const seedRuns = Object.values(abj.runs[scen] || {}).map(s => s.B4_full).filter(x => x && x.solved);
+          const meanE_J = seedRuns.reduce((s, r) => s + r.energy_J, 0) / seedRuns.length;
+          const meanT_s = seedRuns.reduce((s, r) => s + r.t_move_cont_s, 0) / seedRuns.length;
           const kwhPerRobotHour = (meanE_J / 3.6e6) * (3600 / meanT_s);
-          const annualRobotHours = fleet * hours * 300;
-          const annualElecDeltaRs = annualRobotHours * kwhPerRobotHour * (-energyChangePct / 100) * tariff;
-          const annualTimeDeltaRs = annualRobotHours * (-timeChangePct / 100) * opcost;
-          rows.push({ scen, n: comp.n, timeChangePct, energyChangePct, annualElecDeltaRs, annualTimeDeltaRs });
+          const annualKwhDiff = annualRobotHours * kwhPerRobotHour * (-energyChangePct / 100);
+          const annualElecRs = annualKwhDiff * tariff;
+          const annualWearRs = annualKwhDiff * wear;
+          const annualTimeRs = annualRobotHours * (-timeChangePct / 100) * opcost;
+          const annualTotalRs = annualElecRs + annualWearRs + annualTimeRs;
+          rows.push({
+            scen, n: comp.J_norm.n, meanE_J, meanKwh: meanE_J / 3.6e6,
+            energyChangePct, timeChangePct, annualElecRs, annualWearRs, annualTimeRs, annualTotalRs
+          });
         }
 
         const tMin = Math.min(...rows.map(r => r.timeChangePct));
         const tMax = Math.max(...rows.map(r => r.timeChangePct));
         const eMin = Math.min(...rows.map(r => r.energyChangePct));
         const eMax = Math.max(...rows.map(r => r.energyChangePct));
-        const rsMin = Math.min(...rows.map(r => r.annualElecDeltaRs + r.annualTimeDeltaRs));
-        const rsMax = Math.max(...rows.map(r => r.annualElecDeltaRs + r.annualTimeDeltaRs));
+        const totMin = Math.min(...rows.map(r => r.annualTotalRs));
+        const totMax = Math.max(...rows.map(r => r.annualTotalRs));
 
         document.getElementById("b-output").innerHTML = `
-          <div class="kpi"><div class="kpi-label">Time Change Range (A_full vs preset)</div><div class="kpi-val">${tMin.toFixed(2)}% to ${tMax.toFixed(2)}%</div></div>
-          <div class="kpi"><div class="kpi-label">Energy Change Range (A_full vs preset)</div><div class="kpi-val">${eMin.toFixed(2)}% to ${eMax.toFixed(2)}%</div></div>
-          <div class="kpi"><div class="kpi-label">Illustrative Annual Net Range (300 days)</div><div class="kpi-val">&#8377;${Math.round(rsMin).toLocaleString()} to &#8377;${Math.round(rsMax).toLocaleString()}</div></div>
+          <div class="kpi"><div class="kpi-label">Move Time Change (B4_full vs preset)</div><div class="kpi-val">${tMin.toFixed(2)}% to ${tMax.toFixed(2)}%</div></div>
+          <div class="kpi"><div class="kpi-label">Energy Change (B4_full vs preset)</div><div class="kpi-val">${eMin.toFixed(2)}% to ${eMax.toFixed(2)}%</div></div>
+          <div class="kpi"><div class="kpi-label">Illustrative Annual Total Cost Diff</div><div class="kpi-val">&#8377;${Math.round(totMin).toLocaleString()} to &#8377;${Math.round(totMax).toLocaleString()}</div></div>
         `;
 
-        let tbl = "<table><thead><tr><th>Scenario</th><th>n</th><th>&Delta;Time (A_full vs preset)</th><th>&Delta;Energy (A_full vs preset)</th><th>Illustrative Annual Time Impact</th><th>Illustrative Annual Energy Impact</th></tr></thead><tbody>";
+        let tbl = "<table><thead><tr><th>Scenario (n)</th><th>Mean Energy (J / kWh)</th><th>&Delta;Time %</th><th>&Delta;Energy %</th><th>Elec (&#8377;/yr)</th><th>Wear (&#8377;/yr)</th><th>Time (&#8377;/yr)</th><th>Total (&#8377;/yr)</th></tr></thead><tbody>";
         for (const r of rows) {
-          tbl += `<tr><td>${r.scen}</td><td>${r.n}</td><td class="mono">${r.timeChangePct.toFixed(2)}%</td><td class="mono">${r.energyChangePct.toFixed(2)}%</td><td class="mono">&#8377;${Math.round(r.annualTimeDeltaRs).toLocaleString()}/yr</td><td class="mono">&#8377;${Math.round(r.annualElecDeltaRs).toLocaleString()}/yr</td></tr>`;
+          tbl += `<tr><td>${r.scen} (${r.n})</td><td class="mono">${r.meanE_J.toFixed(1)} J / ${r.meanKwh.toExponential(2)} kWh</td><td class="mono">${r.timeChangePct.toFixed(2)}%</td><td class="mono">${r.energyChangePct.toFixed(2)}%</td><td class="mono">&#8377;${Math.round(r.annualElecRs).toLocaleString()}</td><td class="mono">&#8377;${Math.round(r.annualWearRs).toLocaleString()}</td><td class="mono">&#8377;${Math.round(r.annualTimeRs).toLocaleString()}</td><td class="mono">&#8377;${Math.round(r.annualTotalRs).toLocaleString()}</td></tr>`;
         }
         tbl += "</tbody></table>";
         document.getElementById("b-table").innerHTML = tbl;
       }
 
-      [elFleet, elHours, elTariff, elOpcost, elPreset].forEach(el => el.addEventListener("input", update));
+      [elFleet, elHours, elTariff, elWear, elOpcost, elPreset].forEach(el => el.addEventListener("input", update));
       update();
     })();
   </script>
