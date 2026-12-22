@@ -66,6 +66,18 @@
       <p>Checking that the planner picks the exact discrete best speed rather than rounding <span class="mono">v*</span>.</p>
       <div id="speed-table" class="table-wrap"></div>
     </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">6. Start-Cell Reservation Remedy (Phase 4A, K=1)</h2>
+      <p>Tested remedy (not a proof of cause): before planning each AGV, reserve start cells of not-yet-planned AGVs for <span class="mono">D=6</span> steps in a temporary copy of the reservation table.</p>
+      <div id="sr-table" class="table-wrap"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">7. Lifelong Throughput Test (Phase 4B, 14&times;9 aisle map)</h2>
+      <p>Time-guarded partial run (<span class="mono">H=10</span> step replanning epochs, horizon <span class="mono">200</span> steps, <span class="mono">N=10</span>). Throughput = goals reached per step.</p>
+      <div id="ll-table" class="table-wrap"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -75,18 +87,22 @@
   <script>
     (async function () {
       try {
-        const [lb, abl, scl, wh, spd] = await Promise.all([
+        const [lb, abl, scl, wh, spd, sr, ll] = await Promise.all([
           fetch("results/lowerbound.json").then(r => r.json()),
           fetch("results/ablation.json").then(r => r.json()),
           fetch("results/scaling.json").then(r => r.json()),
           fetch("results/warehouse.json").then(r => r.json()),
-          fetch("results/speed_check.json").then(r => r.json())
+          fetch("results/speed_check.json").then(r => r.json()),
+          fetch("results/start_reserve.json").then(r => r.json()),
+          fetch("results/lifelong.json").then(r => r.json())
         ]);
         renderLB(lb.summary);
         renderAblation(abl.summaries);
         renderScaling(scl.summary);
         renderWarehouse(wh.summaries);
         renderSpeed(spd.runs);
+        renderStartReserve(sr.summaries);
+        renderLifelong(ll.comparisons);
       } catch (err) {
         document.getElementById("lb-table").innerHTML = "<p>Could not load results JSON (serve over HTTP/HTTPS).</p>";
       }
@@ -209,6 +225,24 @@
         }
         html += "</tbody></table>";
         document.getElementById("speed-table").innerHTML = html;
+      }
+
+      function renderStartReserve(summaries) {
+        let html = "<table><thead><tr><th>Scenario</th><th>Base K=1 Solved</th><th>Remedy (D=6) Solved</th><th>Paired n</th><th>&Delta;J % (remedy &minus; base)</th><th>95% CI (abs)</th><th>p (raw)</th></tr></thead><tbody>";
+        for (const s of summaries || []) {
+          html += `<tr><td>${s.scenario}</td><td>${s.base_solved}/${s.total}</td><td>${s.remedy_solved}/${s.total}</td><td>${s.paired_n}</td><td class="mono">${s.dJ_pct.toFixed(2)}%</td><td class="mono">[${s.dJ_abs_ci_low.toFixed(2)}, ${s.dJ_abs_ci_high.toFixed(2)}]</td><td class="mono">${s.p_raw.toFixed(3)}</td></tr>`;
+        }
+        html += "</tbody></table>";
+        document.getElementById("sr-table").innerHTML = html;
+      }
+
+      function renderLifelong(comps) {
+        let html = "<table><thead><tr><th>&kappa; vs 0.5</th><th>n (paired seeds)</th><th>Mean Throughput (var vs ref)</th><th>Diff (goals/step)</th><th>95% CI</th><th>p (Holm)</th></tr></thead><tbody>";
+        for (const c of comps || []) {
+          html += `<tr><td>&kappa;=${c.kappa}</td><td>${c.n}</td><td class="mono">${c.var_mean_throughput.toFixed(4)} vs ${c.ref_mean_throughput.toFixed(4)}</td><td class="mono">${c.diff_mean.toFixed(4)}</td><td class="mono">[${c.ci_low.toFixed(4)}, ${c.ci_high.toFixed(4)}]</td><td class="mono">${c.p_holm.toFixed(3)}</td></tr>`;
+        }
+        html += "</tbody></table>";
+        document.getElementById("ll-table").innerHTML = html;
       }
     })();
   </script>

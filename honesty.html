@@ -62,6 +62,61 @@
         <li><strong>Citation hygiene:</strong> Unverified citations must be checked directly—<em>open each DOI before citing</em>.</li>
       </ul>
     </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Claims &amp; Evidence Table</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Claim</th><th>Evidence</th><th>How Standard It Is</th><th>Safe Wording</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Conflict-free fleet plans by construction</td>
+              <td><span class="mono">algo.py</span> Reservations + <span class="mono">test_algo.py</span></td>
+              <td>Standard space-time reservation table</td>
+              <td>Conflict-free wrt vertex, swap, and follow constraints in the discrete grid model.</td>
+            </tr>
+            <tr>
+              <td>Certified optimality gap <span class="mono">(C_PP &minus; LB)/LB</span></td>
+              <td><span class="mono">results/lowerbound.json</span>, <span class="mono">results/bench_*.json</span></td>
+              <td>Standard lower bound (root cost in CBS); our part is applying it with turn, energy, and speed costs</td>
+              <td>Standard CBS root lower bound applied to turn-, speed-, and energy-aware routing.</td>
+            </tr>
+            <tr>
+              <td>Closed-form speed thresholds</td>
+              <td><span class="mono">results/speed_check.json</span></td>
+              <td>Elementary calculus</td>
+              <td>Elementary calculus gives <span class="mono">v*</span> and exact switching thresholds; rounding <span class="mono">v*</span> can pick the wrong level.</td>
+            </tr>
+            <tr>
+              <td>Expected turns <span class="mono">2ab/(a+b)</span></td>
+              <td><span class="mono">results/turn_formula.csv</span> (diff = 0.0)</td>
+              <td>Standard counting identity</td>
+              <td>Standard counting identity via linearity of expectation.</td>
+            </tr>
+            <tr>
+              <td>Corridor &amp; start-blocking failures of <span class="mono">K=1</span></td>
+              <td><span class="mono">start_reserve.json</span> (22/30 &rarr; 30/30), <span class="mono">bench_safelog.json</span> (<span class="mono">X=0</span>)</td>
+              <td>Known phenomenon in prioritised planning</td>
+              <td>Known limitation of prioritised planning; best-of-K and start reservation are tested remedies, not completeness guarantees.</td>
+            </tr>
+            <tr>
+              <td>Congestion multiplier <span class="mono">&kappa;</span></td>
+              <td><span class="mono">ablation.json</span>, <span class="mono">warehouse.json</span>, <span class="mono">lifelong.json</span></td>
+              <td>Negative empirical result</td>
+              <td>Showed no one-shot benefit (removing it slightly lowered <span class="mono">J</span>).</td>
+            </tr>
+            <tr>
+              <td>3D browser demo &amp; explainer site</td>
+              <td>Live web apps</td>
+              <td>Engineering deliverable, not a research claim</td>
+              <td>Engineering deliverables for visualisation and reproducibility.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

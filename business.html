@@ -111,7 +111,8 @@
           const energyChangePct = -(comp.dE_pct / (100 + comp.dE_pct)) * 100;
 
           // Estimate baseline energy per robot-hour from A_full runs in this scenario
-          const runsA = abl.runs.filter(r => r.scenario === scen && r.variant === "A_full" && r.solved);
+          const seedMap = abl.runs[scen] || {};
+          const runsA = Object.values(seedMap).map(s => s && s.A_full).filter(Boolean);
           const meanE_J = runsA.reduce((s, r) => s + r.energy, 0) / runsA.length;
           const meanT_s = runsA.reduce((s, r) => s + r.time, 0) / runsA.length;
           const kwhPerRobotHour = (meanE_J / 3.6e6) * (3600 / meanT_s);

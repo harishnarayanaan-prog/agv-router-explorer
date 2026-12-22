@@ -1,0 +1,92 @@
+{
+  "runs": {
+    "7000": {
+      "0.0": {
+        "goals_reached": 46,
+        "throughput": 0.23,
+        "plan_failures": 17
+      },
+      "0.5": {
+        "goals_reached": 48,
+        "throughput": 0.24,
+        "plan_failures": 15
+      },
+      "2.0": {
+        "goals_reached": 46,
+        "throughput": 0.23,
+        "plan_failures": 19
+      }
+    },
+    "7001": {
+      "0.0": {
+        "goals_reached": 43,
+        "throughput": 0.215,
+        "plan_failures": 23
+      },
+      "0.5": {
+        "goals_reached": 43,
+        "throughput": 0.215,
+        "plan_failures": 23
+      },
+      "2.0": {
+        "goals_reached": 41,
+        "throughput": 0.205,
+        "plan_failures": 26
+      }
+    },
+    "7002": {
+      "0.0": {
+        "goals_reached": 35,
+        "throughput": 0.175,
+        "plan_failures": 38
+      },
+      "0.5": {
+        "goals_reached": 46,
+        "throughput": 0.23,
+        "plan_failures": 26
+      },
+      "2.0": {
+        "goals_reached": 42,
+        "throughput": 0.21,
+        "plan_failures": 23
+      }
+    },
+    "7003": {
+      "0.0": {
+        "goals_reached": 34,
+        "throughput": 0.17,
+        "plan_failures": 25
+      }
+    }
+  },
+  "completed": false,
+  "comparisons": [
+    {
+      "kappa": 0.0,
+      "ref_kappa": 0.5,
+      "n": 3,
+      "ref_mean_throughput": 0.22833333333333336,
+      "var_mean_throughput": 0.20666666666666667,
+      "diff_mean": -0.021666666666666667,
+      "ci_low": -0.09444525999412559,
+      "ci_high": 0.051111926660792256,
+      "rel_pct": -9.48905109489051,
+      "p_raw": 0.3286828866573812,
+      "p_holm": 0.3286828866573812
+    },
+    {
+      "kappa": 2.0,
+      "ref_kappa": 0.5,
+      "n": 3,
+      "ref_mean_throughput": 0.22833333333333336,
+      "var_mean_throughput": 0.215,
+      "diff_mean": -0.013333333333333336,
+      "ci_low": -0.02767550909916491,
+      "ci_high": 0.001008842432498238,
+      "rel_pct": -5.8394160583941614,
+      "p_raw": 0.05719095841793686,
+      "p_holm": 0.11438191683587372
+    }
+  ],
+  "note": "Time-guarded partial run (3 paired seeds completed)."
+}

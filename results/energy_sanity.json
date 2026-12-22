@@ -1,0 +1,25 @@
+{
+  "source": "https://github.com/y4ssn/robotarium-energy-predictor (arXiv:2603.13908)",
+  "license": "MIT",
+  "train_samples": 32000,
+  "test_samples": 8000,
+  "coefficients_mW": {
+    "P0": 3463.763570394675,
+    "c1_abs_v": 3261.744924048394,
+    "c2_v2": -6137.735250546666,
+    "c3_abs_w": 10.190744624852186,
+    "c4_w2": 28.639149837746118
+  },
+  "train_r2": 0.14109545640067023,
+  "train_mae_mW": 273.7203815588148,
+  "test_trial6_r2": 0.24566498143800952,
+  "test_trial6_mae_mW": 212.242255970917,
+  "constant_model_power_mW": 3666.5440625,
+  "constant_model_test_r2": -0.020818689993205686,
+  "constant_model_test_mae_mW": 247.70059695312503,
+  "mean_power_train_mW": 3666.5440625,
+  "mean_power_test_mW": 3620.86375,
+  "P0_share_of_mean_train": 0.9446943801441564,
+  "P0_share_of_mean_test": 0.9566125128002054,
+  "conclusion": "Base power dominates on this small robot; velocity features explain only a small fraction of power variance. This is a different robot, NOT a calibration of our parameters."
+}
