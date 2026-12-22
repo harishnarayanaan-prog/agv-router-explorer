@@ -70,7 +70,7 @@
     <section class="card">
       <h2 style="margin-top:0;">Separated Physical Energy, Electricity &amp; Operating Cost</h2>
       <p>
-        Per-run simulated values are scaled to annual fleet operation (300 days/yr) for illustration. Physical energy (J), electrical energy (kWh), electricity cost (&#8377;), battery wear proxy (&#8377;), time cost (&#8377;), and total estimated cost (&#8377;) are shown separately.
+        Per-run simulated values are scaled to annual fleet operation (300 days/yr) for illustration, assuming uniform utilisation and task rate (not measured). Total elapsed robot-seconds (<span class="mono">sum_completion_s</span>, including movement, waiting, and quantisation slack) is used for robot-hour cost, rather than movement-time-only. Physical energy (J), electrical energy (kWh), electricity cost (&#8377;), battery wear proxy (&#8377;), elapsed time cost (&#8377;), and total estimated cost (&#8377;) are shown separately.
       </p>
       <div id="b-output" class="kpi-grid"></div>
       <div id="b-table" class="table-wrap"></div>
@@ -112,21 +112,23 @@
           const comp = (abj.summaries[scen] || []).find(c => c.var === varKey);
           if (!comp) continue;
           const dE_pct = comp.energy_J.rel_pct;
-          const dT_pct = comp.t_move_cont_s.rel_pct;
           const energyChangePct = -(dE_pct / (100 + dE_pct)) * 100;
-          const timeChangePct = -(dT_pct / (100 + dT_pct)) * 100;
 
-          const seedRuns = Object.values(abj.runs[scen] || {}).map(s => s.B4_full).filter(x => x && x.solved);
-          const meanE_J = seedRuns.reduce((s, r) => s + r.energy_J, 0) / seedRuns.length;
-          const meanT_s = seedRuns.reduce((s, r) => s + r.t_move_cont_s, 0) / seedRuns.length;
-          const kwhPerRobotHour = (meanE_J / 3.6e6) * (3600 / meanT_s);
+          // Compute elapsed robot-time change from raw paired runs (sum_completion_s = movement + wait + quantisation)
+          const seedEntries = Object.values(abj.runs[scen] || {}).filter(s => s.B4_full && s.B4_full.solved && s[varKey] && s[varKey].solved);
+          const meanE_J = seedEntries.reduce((s, r) => s + r.B4_full.energy_J, 0) / seedEntries.length;
+          const meanElapB4 = seedEntries.reduce((s, r) => s + r.B4_full.sum_completion_s, 0) / seedEntries.length;
+          const meanElapVar = seedEntries.reduce((s, r) => s + r[varKey].sum_completion_s, 0) / seedEntries.length;
+          const timeChangePct = ((meanElapB4 - meanElapVar) / meanElapVar) * 100;
+
+          const kwhPerRobotHour = (meanE_J / 3.6e6) * (3600 / meanElapB4);
           const annualKwhDiff = annualRobotHours * kwhPerRobotHour * (-energyChangePct / 100);
           const annualElecRs = annualKwhDiff * tariff;
           const annualWearRs = annualKwhDiff * wear;
           const annualTimeRs = annualRobotHours * (-timeChangePct / 100) * opcost;
           const annualTotalRs = annualElecRs + annualWearRs + annualTimeRs;
           rows.push({
-            scen, n: comp.J_norm.n, meanE_J, meanKwh: meanE_J / 3.6e6,
+            scen, n: seedEntries.length, meanE_J, meanKwh: meanE_J / 3.6e6,
             energyChangePct, timeChangePct, annualElecRs, annualWearRs, annualTimeRs, annualTotalRs
           });
         }
@@ -139,7 +141,7 @@
         const totMax = Math.max(...rows.map(r => r.annualTotalRs));
 
         document.getElementById("b-output").innerHTML = `
-          <div class="kpi"><div class="kpi-label">Move Time Change (B4_full vs preset)</div><div class="kpi-val">${tMin.toFixed(2)}% to ${tMax.toFixed(2)}%</div></div>
+          <div class="kpi"><div class="kpi-label">Elapsed Robot-Time Change (B4_full vs preset)</div><div class="kpi-val">${tMin.toFixed(2)}% to ${tMax.toFixed(2)}%</div></div>
           <div class="kpi"><div class="kpi-label">Energy Change (B4_full vs preset)</div><div class="kpi-val">${eMin.toFixed(2)}% to ${eMax.toFixed(2)}%</div></div>
           <div class="kpi"><div class="kpi-label">Illustrative Annual Total Cost Diff</div><div class="kpi-val">&#8377;${Math.round(totMin).toLocaleString()} to &#8377;${Math.round(totMax).toLocaleString()}</div></div>
         `;
