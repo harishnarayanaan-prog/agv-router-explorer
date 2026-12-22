@@ -33,12 +33,14 @@
 
     <!-- (a) Speed Explorer -->
     <section class="card">
-      <h2 style="margin-top:0;">(a) Optimal Speed &amp; Discrete Switching Thresholds</h2>
+      <h2 style="margin-top:0;">(a) Normalised Objective, Optimal Speed &amp; Discrete Switching</h2>
       <p>
-        Per metre of straight travel at speed <span class="mono">v</span> (m/s), weighted cost is
-        <span class="mono">C(v) = w_t / v + w_e &middot; (a_0 + a_2 v&sup2;)</span>.
-        Setting <span class="mono">dC/dv = 0</span> gives the continuous optimum
+        The corrected v3 objective is dimensionless:
+        <span class="mono">J_norm = W_t (T / T_ref) + W_E (E / E_ref)</span> with <span class="mono">W_t + W_E = 1</span> (<span class="mono">T_ref = 2.0 s</span>, <span class="mono">E_ref = 5.0 J</span>).
+        Using effective weights <span class="mono">w_t = W_t / T_ref</span> and <span class="mono">w_e = W_E / E_ref</span>, per-metre straight cost is
+        <span class="mono">C(v) = w_t / v + w_e &middot; (a_0 + a_2 v&sup2;)</span>, giving continuous stationary point
         <span class="mono">v* = (w_t / (2 a_2 w_e))^(1/3)</span> (m/s).
+        Discrete reservation slots use <span class="mono">dur = ceil(T_cont / dt)</span>, with quantisation slack <span class="mono">T_quant = dur&middot;dt &minus; T_cont</span>.
       </p>
       <div class="control-grid">
         <div class="control-item">

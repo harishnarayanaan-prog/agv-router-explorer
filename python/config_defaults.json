@@ -1,0 +1,48 @@
+{
+  "version": "3.0",
+  "status_note": "All physical and cost parameters are [ASSUMED] toy simulation defaults unless explicitly measured.",
+  "energy_nominal": {
+    "d": 1.0,
+    "speeds": [0.3, 0.5, 0.7],
+    "vmax": 0.5,
+    "omega": 1.0,
+    "t_stop": 0.6,
+    "dt": 1.0,
+    "a0": 3.0,
+    "a2": 8.0,
+    "beta": 1.2,
+    "gamma": 0.9,
+    "p_idle": 0.3,
+    "include_quant_idle": true
+  },
+  "energy_low": {
+    "a0": 1.5,
+    "a2": 4.0,
+    "beta": 0.6,
+    "gamma": 0.45,
+    "p_idle": 0.15
+  },
+  "energy_high": {
+    "a0": 6.0,
+    "a2": 16.0,
+    "beta": 2.4,
+    "gamma": 1.8,
+    "p_idle": 0.6
+  },
+  "objective_nominal": {
+    "W_t": 0.5,
+    "W_E": 0.5,
+    "T_ref": 2.0,
+    "E_ref": 5.0,
+    "kappa": 0.0,
+    "p_exp": 2.0,
+    "window": 5
+  },
+  "cost_nominal": {
+    "tariff_INR_per_kWh": 8.0,
+    "operating_cost_INR_per_hour": 120.0,
+    "battery_wear_INR_per_kWh": 0.0,
+    "congestion_delay_INR_per_hour": 0.0,
+    "deadline_penalty_INR": 0.0
+  }
+}

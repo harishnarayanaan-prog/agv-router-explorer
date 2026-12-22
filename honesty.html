@@ -56,7 +56,9 @@
     <section class="card">
       <h2 style="margin-top:0;">Negative Results &amp; Known Limitations</h2>
       <ul>
-        <li><strong>Congestion multiplier (<span class="mono">&kappa;</span>) showed no one-shot benefit:</strong> In both the ablation (<span class="mono">8&times;8_N8</span> and <span class="mono">10&times;10_N14</span>) and the warehouse aisle test (<span class="mono">N=10, 16</span>), removing the BPR congestion penalty (<span class="mono">&kappa;=0</span>) slightly <em>lowered</em> weighted cost <span class="mono">J</span> compared to <span class="mono">&kappa;=0.5</span> or <span class="mono">2.0</span>.</li>
+        <li><strong>Congestion multiplier (<span class="mono">&kappa;</span>) showed no one-shot benefit:</strong> In both the v2 ablation and the corrected v3 bounded-pressure ablation (<span class="mono">exp_d_congestion.json</span>, <span class="mono">p_holm = 1.0</span>), <span class="mono">&kappa; &gt; 0</span> gave no statistically significant improvement.</li>
+        <li><strong>No physical robot-footprint or industrial safety certification:</strong> Reservations use a discrete point-agent model; swept turning geometry and continuous kinematics are not modelled.</li>
+        <li><strong>Benchmark completion status:</strong> Moving AI (`110` runs) and SafeLog (`32` runs) were time-guarded partial runs; v3 core experiments A–J (`results/v3/`) are 100% complete; lifelong throughput (`n=3` seeds) is exploratory/incomplete.</li>
         <li><strong>Single-order (<span class="mono">K=1</span>) failures:</strong> On harder instances, a single random priority order frequently fails when an early robot parks on or blocks another robot's start/corridor.</li>
         <li><strong>Discrete time &amp; 4-connected grid:</strong> Real AGVs have continuous kinematics, acceleration profiles, and battery curves not captured by 1-second steps.</li>
         <li><strong>Citation hygiene:</strong> Unverified citations must be checked directly—<em>open each DOI before citing</em>.</li>
