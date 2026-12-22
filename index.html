@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AGV Router Explorer — Turn &amp; Energy-Aware Fleet Routing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="brand" href="index.html">AGV Router Explorer</a>
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">Dark mode</button>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      </div>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="problem.html">Problem &amp; Ideas</a>
+        <a href="math.html">Math Explorer</a>
+        <a href="results.html">Results</a>
+        <a href="business.html">Business View</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="honesty.html">Honesty</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <h1>Smarter Routes for AGV Fleets</h1>
+    <p class="lead">
+      Warehouse robots are often routed by shortest distance alone. In practice, every 90-degree turn forces a robot to slow, rotate, and accelerate again—costing time and battery—and multiple robots sharing aisles must avoid collisions.
+    </p>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="https://harishnarayanaan-prog.github.io/agv-router-mathmode/" target="_blank" rel="noopener noreferrer">Open Live 3D Demo</a>
+      <a class="btn btn-accent-soft" href="math.html">Math Explorer</a>
+      <a class="btn" href="results.html">Results</a>
+      <a class="btn" href="benchmarks.html">Benchmarks</a>
+      <a class="btn" href="business.html">Business View</a>
+      <a class="btn" href="honesty.html">Honesty &amp; Limits</a>
+    </div>
+
+    <section class="card" aria-labelledby="staircase-heading">
+      <h2 id="staircase-heading" style="margin-top:0;">Why Distance Alone Misses the Picture</h2>
+      <p>
+        Both routes below travel <strong>6 metres</strong> on a 4-connected grid. A distance-only planner sees a tie, yet the staircase route makes <strong>5 turns</strong> while the L-route makes <strong>1 turn</strong>. Under the project's toy parameters, the L-route is <strong>38% faster</strong> and uses <strong>25% less energy</strong>.
+      </p>
+      <svg class="chart" viewBox="0 0 640 240" role="img" aria-label="Comparison of a 6-metre 5-turn staircase route versus a 6-metre 1-turn L-route">
+        <!-- Left: Staircase -->
+        <g transform="translate(20,16)">
+          <rect x="0" y="0" width="270" height="205" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.2"/>
+          <text x="14" y="24" font-size="14" font-weight="700" fill="currentColor">Staircase: 6 m, 5 turns</text>
+          <g transform="translate(45,45)" stroke="currentColor" stroke-opacity="0.18" stroke-width="1">
+            <line x1="0" y1="0" x2="150" y2="0"/><line x1="0" y1="45" x2="150" y2="45"/>
+            <line x1="0" y1="90" x2="150" y2="90"/><line x1="0" y1="135" x2="150" y2="135"/>
+            <line x1="0" y1="0" x2="0" y2="135"/><line x1="50" y1="0" x2="50" y2="135"/>
+            <line x1="100" y1="0" x2="100" y2="135"/><line x1="150" y1="0" x2="150" y2="135"/>
+          </g>
+          <polyline transform="translate(45,45)" fill="none" stroke="#d95f02" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+            points="0,135 50,135 50,90 100,90 100,45 150,45 150,0"/>
+          <g transform="translate(45,45)" fill="#d95f02">
+            <circle cx="50" cy="135" r="5"/><circle cx="50" cy="90" r="5"/>
+            <circle cx="100" cy="90" r="5"/><circle cx="100" cy="45" r="5"/>
+            <circle cx="150" cy="45" r="5"/>
+          </g>
+          <text x="45" y="198" font-size="12" fill="currentColor" opacity="0.8">22.9 s · 43.9 J (toy params)</text>
+        </g>
+
+        <!-- Right: L-route -->
+        <g transform="translate(350,16)">
+          <rect x="0" y="0" width="270" height="205" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.2"/>
+          <text x="14" y="24" font-size="14" font-weight="700" fill="currentColor">L-route: 6 m, 1 turn</text>
+          <g transform="translate(45,45)" stroke="currentColor" stroke-opacity="0.18" stroke-width="1">
+            <line x1="0" y1="0" x2="150" y2="0"/><line x1="0" y1="45" x2="150" y2="45"/>
+            <line x1="0" y1="90" x2="150" y2="90"/><line x1="0" y1="135" x2="150" y2="135"/>
+            <line x1="0" y1="0" x2="0" y2="135"/><line x1="50" y1="0" x2="50" y2="135"/>
+            <line x1="100" y1="0" x2="100" y2="135"/><line x1="150" y1="0" x2="150" y2="135"/>
+          </g>
+          <polyline transform="translate(45,45)" fill="none" stroke="#007d79" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+            points="0,135 150,135 150,0"/>
+          <g transform="translate(45,45)" fill="#d95f02">
+            <circle cx="150" cy="135" r="5"/>
+          </g>
+          <text x="45" y="198" font-size="12" fill="currentColor" opacity="0.8">14.2 s · 32.8 J (-38% time, -25% energy)</text>
+        </g>
+      </svg>
+    </section>
+
+    <section class="grid-3" aria-label="Three pillars">
+      <div class="card">
+        <h3 style="margin-top:0;">Model</h3>
+        <p>
+          Each robot's state is <span class="mono">(cell, heading, time)</span>. Moves include straight driving at discrete speed levels <span class="mono">{0.3, 0.5, 0.7}</span> m/s plus rotation and stop-start penalties.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Mathematics</h3>
+        <p>
+          Backward Dijkstra computes an exact, consistent single-agent cost-to-go heuristic. Summing those lower bounds certifies how far a multi-robot plan is from the theoretical minimum.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Simulation</h3>
+        <p>
+          Space-time A* plans robots sequentially against a reservation table (preventing vertex, swap, and follow conflicts), taking the best of <span class="mono">K</span> random priority orders.
+        </p>
+      </div>
+    </section>
+
+    <div class="banner">
+      <strong>Scope note:</strong> Simulation only, with assumed parameters. All physical constants and cost weights are toy values unless stated otherwise.
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    AGV Router Explorer · Simulation only, with assumed parameters · <a href="honesty.html">Claims &amp; Limitations</a>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

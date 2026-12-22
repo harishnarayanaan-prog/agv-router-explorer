@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmarks — AGV Router Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="brand" href="index.html">AGV Router Explorer</a>
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">Dark mode</button>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      </div>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="problem.html">Problem &amp; Ideas</a>
+        <a href="math.html">Math Explorer</a>
+        <a href="results.html">Results</a>
+        <a href="business.html">Business View</a>
+        <a href="benchmarks.html" aria-current="page">Benchmarks</a>
+        <a href="honesty.html">Honesty</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <h1>External Benchmarks &amp; Extra Experiments</h1>
+    <p class="lead">Testing the unmodified Python planner (<span class="mono">algo.py</span>) on public MAPF and warehouse graph benchmarks. <span class="badge badge-assumed">Toy physical parameters</span></p>
+
+    <div class="banner">
+      <strong>Status (Website v1):</strong> Benchmark scripts and runs are being executed in Phase 3 &amp; 4. Planned sources are listed below; measured tables and charts will appear here once Phase 3 completes.
+    </div>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Planned Benchmark Sources</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Source</th><th>Maps / Data</th><th>What It Tests</th><th>Licence / Citation</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Moving AI MAPF</strong></td>
+              <td><span class="mono">empty-16-16</span>, <span class="mono">random-32-32-10</span>, <span class="mono">room-32-32-4</span>, <span class="mono">warehouse-10-20-10-2-1</span> (161&times;63)</td>
+              <td>Success rate, runtime (Python), SoC, and certified gap bound for B2 vs Full (K=1, K=10)</td>
+              <td>Open Data Commons Attribution; Stern et al. (2019), SoCS</td>
+            </tr>
+            <tr>
+              <td><strong>SafeLog Graphs</strong></td>
+              <td>Zenodo 4439404 (<span class="mono">test_edgesX</span> for X &isin; {0, 5, 10, 15, 20}, N &isin; {10, 20, 40})</td>
+              <td>Success rate vs edge density (testing sparse/tree corridor failures), certified gap, runtime</td>
+              <td>CC-BY 4.0; Hvezda et al. (2018), ITSC</td>
+            </tr>
+            <tr>
+              <td><strong>POGEMA Metric Definitions</strong></td>
+              <td>SoC &amp; CSR definitions only (we do not run POGEMA)</td>
+              <td>Standardised definition of Sum of Costs (SoC) and Cooperative Success Rate (CSR)</td>
+              <td>Skrynnik et al., NeurIPS 2024 Datasets &amp; Benchmarks</td>
+            </tr>
+            <tr>
+              <td><strong>Extra Experiments</strong></td>
+              <td>Start-cell reservation remedy (8&times;8, 10&times;10); lifelong throughput (optional); GTernal energy sanity check (optional)</td>
+              <td>Whether start-cell reservation improves K=1 success; whether congestion helps in lifelong operation; whether velocity explains power on a small robot</td>
+              <td>Internal scripts + GTernal arXiv 2603.13908</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    AGV Router Explorer · Simulation only, with assumed parameters
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

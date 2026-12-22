@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math Explorer — AGV Router Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="brand" href="index.html">AGV Router Explorer</a>
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">Dark mode</button>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      </div>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="problem.html">Problem &amp; Ideas</a>
+        <a href="math.html" aria-current="page">Math Explorer</a>
+        <a href="results.html">Results</a>
+        <a href="business.html">Business View</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="honesty.html">Honesty</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <h1>Math Explorer</h1>
+    <p class="lead">Every formula below is computed live in your browser with physical units. Default constants are <span class="badge badge-assumed">[ASSUMED] toy parameters</span>.</p>
+
+    <!-- (a) Speed Explorer -->
+    <section class="card">
+      <h2 style="margin-top:0;">(a) Optimal Speed &amp; Discrete Switching Thresholds</h2>
+      <p>
+        Per metre of straight travel at speed <span class="mono">v</span> (m/s), weighted cost is
+        <span class="mono">C(v) = w_t / v + w_e &middot; (a_0 + a_2 v&sup2;)</span>.
+        Setting <span class="mono">dC/dv = 0</span> gives the continuous optimum
+        <span class="mono">v* = (w_t / (2 a_2 w_e))^(1/3)</span> (m/s).
+      </p>
+      <div class="control-grid">
+        <div class="control-item">
+          <label for="m-wt">Time weight w_t (cost/s) <span id="lbl-wt" class="mono">1.00</span></label>
+          <input id="m-wt" type="range" min="0.2" max="3.0" step="0.1" value="1.0">
+        </div>
+        <div class="control-item">
+          <label for="m-we">Energy weight w_e (cost/J) <span id="lbl-we" class="mono">0.50</span></label>
+          <input id="m-we" type="range" min="0" max="4.0" step="0.05" value="0.5">
+        </div>
+        <div class="control-item">
+          <label for="m-a0">Base rolling energy a_0 (J/m) <span id="lbl-a0" class="mono">3.0</span></label>
+          <input id="m-a0" type="range" min="0.5" max="8.0" step="0.5" value="3.0">
+        </div>
+        <div class="control-item">
+          <label for="m-a2">Drag coeff a_2 (J&middot;s&sup2;/m&sup3;) <span id="lbl-a2" class="mono">8.0</span></label>
+          <input id="m-a2" type="range" min="1.0" max="20.0" step="0.5" value="8.0">
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Continuous v*</div><div id="kpi-vstar" class="kpi-val">0.500 m/s</div></div>
+        <div class="kpi"><div class="kpi-label">Exact Best Level</div><div id="kpi-vbest" class="kpi-val">0.5 m/s</div></div>
+        <div class="kpi"><div class="kpi-label">Nearest Level to v*</div><div id="kpi-vnear" class="kpi-val">0.5 m/s</div></div>
+        <div class="kpi"><div class="kpi-label">Switch 0.5 &harr; 0.7 (w_e/w_t)</div><div id="kpi-th1" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Switch 0.3 &harr; 0.5 (w_e/w_t)</div><div id="kpi-th2" class="kpi-val">—</div></div>
+      </div>
+
+      <div id="rounding-warn" class="banner" style="display:none;"></div>
+      <p style="font-size:0.88rem; color:var(--text-muted);">
+        Note: Rounding <span class="mono">v*</span> to the nearest discrete speed can pick the wrong level because <span class="mono">C(v)</span> is asymmetric! Try <span class="mono">w_t = 1.0, w_e = 1.0, a_2 = 8.0</span>: <span class="mono">v* = 0.397 m/s</span> (nearest is <span class="mono">0.3</span>), yet exact best level is <span class="mono">0.5 m/s</span>. Switching threshold formula: <span class="mono">(1/v_1 - 1/v_2) / (a_2 (v_2&sup2; - v_1&sup2;))</span>.
+      </p>
+      <svg id="speed-curve-svg" class="chart" viewBox="0 0 640 240" role="img" aria-label="Per-metre cost curve versus speed"></svg>
+    </section>
+
+    <!-- (b) Convexity Plot -->
+    <section class="card">
+      <h2 style="margin-top:0;">(b) Time–Energy Convexity per Metre</h2>
+      <p>
+        For speed <span class="mono">v</span>, time per metre is <span class="mono">T(v) = 1/v</span> (s/m) and energy per metre is <span class="mono">E(v) = a_0 + a_2 / T&sup2;</span> (J/m). Because <span class="mono">E(T)</span> is strictly convex in <span class="mono">T</span>, every discrete speed level <span class="mono">{0.3, 0.5, 0.7}</span> lies on the lower convex hull and is optimal for some <span class="mono">(w_t, w_e)</span>.
+      </p>
+      <svg id="convex-svg" class="chart" viewBox="0 0 640 230" role="img" aria-label="Convexity plot of energy per metre versus time per metre"></svg>
+    </section>
+
+    <!-- (c) Turn Calculator -->
+    <section class="card">
+      <h2 style="margin-top:0;">(c) Expected Turns in a Random Shortest Grid Path</h2>
+      <div class="control-grid">
+        <div class="control-item">
+          <label for="t-a">Right steps (a) <span id="lbl-ta" class="mono">10</span></label>
+          <input id="t-a" type="range" min="1" max="30" step="1" value="10">
+        </div>
+        <div class="control-item">
+          <label for="t-b">Up steps (b) <span id="lbl-tb" class="mono">10</span></label>
+          <input id="t-b" type="range" min="1" max="30" step="1" value="10">
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Expected turns 2ab/(a+b)</div><div id="kpi-eturns" class="kpi-val">10.00</div></div>
+        <div class="kpi"><div class="kpi-label">Minimum turns (L-route)</div><div class="kpi-val">1</div></div>
+        <div class="kpi"><div class="kpi-label">Maximum turns</div><div id="kpi-maxturns" class="kpi-val">19</div></div>
+      </div>
+      <p style="font-size:0.92rem;">
+        <strong>Proof (one paragraph):</strong> A shortest path of <span class="mono">a</span> right-steps (<span class="mono">R</span>) and <span class="mono">b</span> up-steps (<span class="mono">U</span>) has <span class="mono">a + b - 1</span> adjacent pairs of consecutive steps. By symmetry, every pair is equally likely to be in any of the <span class="mono">(a+b)(a+b-1)</span> ordered positions of two steps, and there are <span class="mono">2ab</span> ways to choose one <span class="mono">R</span> and one <span class="mono">U</span>. Thus each adjacent pair is a turn (<span class="mono">RU</span> or <span class="mono">UR</span>) with probability <span class="mono">2ab / ((a+b)(a+b-1))</span>. By linearity of expectation, summing over all <span class="mono">a + b - 1</span> adjacent pairs gives <span class="mono">E[turns] = 2ab / (a + b)</span>.
+      </p>
+    </section>
+
+    <!-- (d) Certified Gap Calculator -->
+    <section class="card">
+      <h2 style="margin-top:0;">(d) Certified Optimality Gap (Lemma 3)</h2>
+      <p>
+        Let <span class="mono">LB = &Sigma;_i cost_to_go(start_i, h0_i)</span> be the sum of independent single-robot optimal costs, and let <span class="mono">C_PP</span> be the conflict-free fleet cost returned by prioritised planning.
+      </p>
+      <div class="control-grid">
+        <div class="control-item">
+          <label for="g-cpp">Fleet cost C_PP</label>
+          <input id="g-cpp" type="number" min="0" step="0.1" value="261.4">
+        </div>
+        <div class="control-item">
+          <label for="g-lb">Lower bound LB</label>
+          <input id="g-lb" type="number" min="0.01" step="0.1" value="246.6">
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Absolute Gap (C_PP - LB)</div><div id="kpi-gap-abs" class="kpi-val">14.80</div></div>
+        <div class="kpi"><div class="kpi-label">Certified Gap Bound</div><div id="kpi-gap-pct" class="kpi-val">6.00%</div></div>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-muted);">
+        <strong>Lemma 3 (Certified Optimality Gap):</strong> If every robot's single-agent cost-to-go <span class="mono">h_i</span> is admissible and the congestion multiplier satisfies <span class="mono">m &ge; 1</span> (true for <span class="mono">&kappa; &ge; 0</span>), then any valid conflict-free fleet plan has cost <span class="mono">C* &ge; LB</span>. Consequently, <span class="mono">(C_PP - C*) / C* &le; (C_PP - LB) / LB</span>.
+      </p>
+    </section>
+
+    <!-- (e) Collapsible Proofs -->
+    <section class="card">
+      <h2 style="margin-top:0;">(e) Short Proofs of Lemma 1 &amp; Lemma 2</h2>
+      <details>
+        <summary>Lemma 1: Admissibility of cost_to_go(v, heading)</summary>
+        <p style="margin-top:0.5rem;">
+          In the space-time search, every edge transition <span class="mono">(v, h) &rarr; (w, k)</span> incurs cost <span class="mono">w_t T m + w_e E</span> with <span class="mono">m = 1 + &kappa; &rho;^p &ge; 1</span>, which is at least the static edge cost <span class="mono">static_cost(h, k)</span>. Wait actions have non-negative cost <span class="mono">wait_cost &ge; 0</span>, and reservation constraints only remove transitions. Therefore, any conflict-free path from <span class="mono">(v, h, t)</span> to the goal has cost at least the minimum static path cost from <span class="mono">(v, h)</span> to the goal, which backward Dijkstra computes exactly.
+        </p>
+      </details>
+      <details>
+        <summary>Lemma 2: Consistency (Monotonicity) of cost_to_go(v, heading)</summary>
+        <p style="margin-top:0.5rem;">
+          For any move <span class="mono">(v, h, t) &rarr; (w, k, t')</span> with actual step cost <span class="mono">c &ge; static_cost(h, k)</span>, backward Dijkstra guarantees the triangle inequality <span class="mono">h(v, h) &le; static_cost(h, k) + h(w, k) &le; c + h(w, k)</span>. For a wait transition <span class="mono">(v, h, t) &rarr; (v, h, t+1)</span> with <span class="mono">c = wait_cost &ge; 0</span>, <span class="mono">h(v, h) &le; c + h(v, h)</span> holds trivially. Hence <span class="mono">h</span> is consistent and A* never re-expands states.
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    AGV Router Explorer · Simulation only, with assumed parameters
+  </footer>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const levels = [0.3, 0.5, 0.7];
+      const elWt = document.getElementById("m-wt");
+      const elWe = document.getElementById("m-we");
+      const elA0 = document.getElementById("m-a0");
+      const elA2 = document.getElementById("m-a2");
+
+      function costPerM(v, wt, we, a0, a2) {
+        return wt / v + we * (a0 + a2 * v * v);
+      }
+
+      function updateSpeed() {
+        const wt = parseFloat(elWt.value);
+        const we = parseFloat(elWe.value);
+        const a0 = parseFloat(elA0.value);
+        const a2 = parseFloat(elA2.value);
+        document.getElementById("lbl-wt").textContent = wt.toFixed(2);
+        document.getElementById("lbl-we").textContent = we.toFixed(2);
+        document.getElementById("lbl-a0").textContent = a0.toFixed(1);
+        document.getElementById("lbl-a2").textContent = a2.toFixed(1);
+
+        const vStar = we > 0 ? Math.pow(wt / (2 * a2 * we), 1 / 3) : Infinity;
+        let bestL = levels[0], bestC = Infinity;
+        let nearL = levels[0], nearD = Infinity;
+        for (const v of levels) {
+          const c = costPerM(v, wt, we, a0, a2);
+          if (c < bestC) { bestC = c; bestL = v; }
+          const d = Math.abs(v - vStar);
+          if (d < nearD) { nearD = d; nearL = v; }
+        }
+        const th57 = (1 / 0.5 - 1 / 0.7) / (a2 * (0.7 * 0.7 - 0.5 * 0.5));
+        const th35 = (1 / 0.3 - 1 / 0.5) / (a2 * (0.5 * 0.5 - 0.3 * 0.3));
+
+        document.getElementById("kpi-vstar").textContent = isFinite(vStar) ? vStar.toFixed(3) + " m/s" : "∞ (max)";
+        document.getElementById("kpi-vbest").textContent = bestL.toFixed(1) + " m/s";
+        document.getElementById("kpi-vnear").textContent = nearL.toFixed(1) + " m/s";
+        document.getElementById("kpi-th1").textContent = th57.toFixed(3) + " (w_e=" + (th57 * wt).toFixed(3) + ")";
+        document.getElementById("kpi-th2").textContent = th35.toFixed(3) + " (w_e=" + (th35 * wt).toFixed(3) + ")";
+
+        const warn = document.getElementById("rounding-warn");
+        if (isFinite(vStar) && bestL !== nearL) {
+          warn.style.display = "block";
+          warn.innerHTML = "<strong>Rounding mismatch:</strong> v* = " + vStar.toFixed(3) +
+            " m/s is closer to <strong>" + nearL + " m/s</strong>, but the exact cheapest level is <strong>" + bestL + " m/s</strong>!";
+        } else {
+          warn.style.display = "none";
+        }
+
+        drawSpeedCurve(wt, we, a0, a2, vStar, bestL);
+        drawConvexity(a0, a2);
+      }
+
+      function drawSpeedCurve(wt, we, a0, a2, vStar, bestL) {
+        const svg = document.getElementById("speed-curve-svg");
+        svg.innerHTML = "";
+        const W = 640, H = 240, pad = { l: 55, r: 20, t: 20, b: 36 };
+        const xs = [];
+        for (let v = 0.2; v <= 0.85; v += 0.01) xs.push(v);
+        const ys = xs.map(v => costPerM(v, wt, we, a0, a2));
+        const yMin = Math.min(...ys) * 0.95;
+        const yMax = Math.max(...ys) * 1.05;
+        const sx = v => pad.l + ((v - 0.2) / 0.65) * (W - pad.l - pad.r);
+        const sy = y => H - pad.b - ((y - yMin) / Math.max(1e-6, yMax - yMin)) * (H - pad.t - pad.b);
+
+        svg.appendChild(window.AGV.svgEl("line", { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: "currentColor", "stroke-opacity": 0.4 }));
+        svg.appendChild(window.AGV.svgEl("line", { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: "currentColor", "stroke-opacity": 0.4 }));
+
+        const pts = xs.map((v, i) => sx(v).toFixed(1) + "," + sy(ys[i]).toFixed(1)).join(" ");
+        svg.appendChild(window.AGV.svgEl("polyline", { fill: "none", stroke: "#0f62fe", "stroke-width": 2.5, points: pts }));
+
+        for (const v of levels) {
+          const cx = sx(v), cy = sy(costPerM(v, wt, we, a0, a2));
+          svg.appendChild(window.AGV.svgEl("circle", { cx, cy, r: v === bestL ? 6 : 4, fill: v === bestL ? "#007d79" : "#d95f02" }));
+          const t = window.AGV.svgEl("text", { x: cx, y: H - pad.b + 16, "text-anchor": "middle", "font-size": 11, fill: "currentColor" });
+          t.textContent = v.toFixed(1);
+          svg.appendChild(t);
+        }
+        if (vStar >= 0.2 && vStar <= 0.85) {
+          const vx = sx(vStar);
+          svg.appendChild(window.AGV.svgEl("line", { x1: vx, y1: pad.t, x2: vx, y2: H - pad.b, stroke: "#d95f02", "stroke-dasharray": "4,3" }));
+        }
+        const xl = window.AGV.svgEl("text", { x: (pad.l + W - pad.r) / 2, y: H - 4, "text-anchor": "middle", "font-size": 11, fill: "currentColor" });
+        xl.textContent = "Speed v (m/s) — green = exact best discrete level";
+        svg.appendChild(xl);
+        const yl = window.AGV.svgEl("text", { x: 14, y: (pad.t + H - pad.b) / 2, transform: "rotate(-90 14 " + ((pad.t + H - pad.b) / 2) + ")", "text-anchor": "middle", "font-size": 11, fill: "currentColor" });
+        yl.textContent = "Cost / m";
+        svg.appendChild(yl);
+      }
+
+      function drawConvexity(a0, a2) {
+        const svg = document.getElementById("convex-svg");
+        svg.innerHTML = "";
+        const W = 640, H = 230, pad = { l: 55, r: 20, t: 20, b: 36 };
+        const ts = [];
+        for (let t = 1.2; t <= 3.6; t += 0.05) ts.push(t);
+        const es = ts.map(t => a0 + a2 / (t * t));
+        const eMin = Math.min(...es) * 0.9, eMax = Math.max(...es) * 1.05;
+        const sx = t => pad.l + ((t - 1.2) / 2.4) * (W - pad.l - pad.r);
+        const sy = e => H - pad.b - ((e - eMin) / Math.max(1e-6, eMax - eMin)) * (H - pad.t - pad.b);
+
+        svg.appendChild(window.AGV.svgEl("line", { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: "currentColor", "stroke-opacity": 0.4 }));
+        svg.appendChild(window.AGV.svgEl("line", { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: "currentColor", "stroke-opacity": 0.4 }));
+
+        const pts = ts.map((t, i) => sx(t).toFixed(1) + "," + sy(es[i]).toFixed(1)).join(" ");
+        svg.appendChild(window.AGV.svgEl("polyline", { fill: "none", stroke: "#0f62fe", "stroke-width": 2, "stroke-opacity": 0.5, points: pts }));
+
+        const hullPts = levels.slice().reverse().map(v => {
+          const t = 1 / v, e = a0 + a2 * v * v;
+          return sx(t).toFixed(1) + "," + sy(e).toFixed(1);
+        }).join(" ");
+        svg.appendChild(window.AGV.svgEl("polyline", { fill: "none", stroke: "#007d79", "stroke-width": 2.5, "stroke-dasharray": "5,3", points: hullPts }));
+
+        for (const v of levels) {
+          const t = 1 / v, e = a0 + a2 * v * v;
+          const cx = sx(t), cy = sy(e);
+          svg.appendChild(window.AGV.svgEl("circle", { cx, cy, r: 5, fill: "#007d79" }));
+          const lbl = window.AGV.svgEl("text", { x: cx + 6, y: cy - 6, "font-size": 11, fill: "currentColor" });
+          lbl.textContent = "v=" + v;
+          svg.appendChild(lbl);
+        }
+        const xl = window.AGV.svgEl("text", { x: (pad.l + W - pad.r) / 2, y: H - 4, "text-anchor": "middle", "font-size": 11, fill: "currentColor" });
+        xl.textContent = "Time per metre T = 1/v (s/m)";
+        svg.appendChild(xl);
+        const yl = window.AGV.svgEl("text", { x: 14, y: (pad.t + H - pad.b) / 2, transform: "rotate(-90 14 " + ((pad.t + H - pad.b) / 2) + ")", "text-anchor": "middle", "font-size": 11, fill: "currentColor" });
+        yl.textContent = "Energy / m (J/m)";
+        svg.appendChild(yl);
+      }
+
+      const elTa = document.getElementById("t-a");
+      const elTb = document.getElementById("t-b");
+      function updateTurns() {
+        const a = parseInt(elTa.value, 10), b = parseInt(elTb.value, 10);
+        document.getElementById("lbl-ta").textContent = a;
+        document.getElementById("lbl-tb").textContent = b;
+        document.getElementById("kpi-eturns").textContent = ((2 * a * b) / (a + b)).toFixed(2);
+        document.getElementById("kpi-maxturns").textContent = String(2 * Math.min(a, b) - (a === b ? 1 : 0));
+      }
+
+      const elCpp = document.getElementById("g-cpp");
+      const elLb = document.getElementById("g-lb");
+      function updateGap() {
+        const cpp = parseFloat(elCpp.value) || 0;
+        const lb = Math.max(1e-9, parseFloat(elLb.value) || 1);
+        const diff = cpp - lb;
+        document.getElementById("kpi-gap-abs").textContent = diff.toFixed(2);
+        document.getElementById("kpi-gap-pct").textContent = ((diff / lb) * 100).toFixed(2) + "%";
+      }
+
+      [elWt, elWe, elA0, elA2].forEach(el => el.addEventListener("input", updateSpeed));
+      [elTa, elTb].forEach(el => el.addEventListener("input", updateTurns));
+      [elCpp, elLb].forEach(el => el.addEventListener("input", updateGap));
+      updateSpeed();
+      updateTurns();
+      updateGap();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honesty &amp; Limits — AGV Router Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="brand" href="index.html">AGV Router Explorer</a>
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">Dark mode</button>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      </div>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="problem.html">Problem &amp; Ideas</a>
+        <a href="math.html">Math Explorer</a>
+        <a href="results.html">Results</a>
+        <a href="business.html">Business View</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="honesty.html" aria-current="page">Honesty</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <h1>Honesty, Limitations &amp; Claims</h1>
+    <p class="lead">What this project actually demonstrates, what it does not prove, and where our own hypotheses failed.</p>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 style="margin-top:0; color:var(--ok);">What We Claim</h2>
+        <ul>
+          <li>A turn-, speed-, and energy-aware space-time A* planner with a reservation table prevents vertex, swap, and follow conflicts by construction.</li>
+          <li>Backward Dijkstra over <span class="mono">(cell, heading)</span> gives an admissible, consistent heuristic (0 violations in 14,400 checked pairs).</li>
+          <li>Summing single-agent optimal costs gives a valid lower bound <span class="mono">LB</span> and a per-instance certified optimality gap <span class="mono">(C_PP - LB) / LB</span>.</li>
+          <li>Under the project's toy parameters, turn awareness and discrete speed selection reduce weighted cost <span class="mono">J</span> compared to distance-only planning.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-top:0; color:var(--danger);">What We Do NOT Claim</h2>
+        <ul>
+          <li>We do <strong>not</strong> claim real-world warehouse savings: all physical parameters (<span class="mono">a0, a2, &beta;, &gamma;, t_stop, &omega;</span>) are <span class="badge badge-assumed">[ASSUMED]</span>, not measured on an industrial AGV.</li>
+          <li>We do <strong>not</strong> claim global optimality: prioritised planning is incomplete and suboptimal; best-of-K improves success but does not guarantee a solution.</li>
+          <li>We do <strong>not</strong> claim that the 3D browser demo or Python prototype is faster than published C++ MAPF solvers.</li>
+          <li>We do <strong>not</strong> claim reduced mechanical wear from measurements—smoother motion is an expected consequence of fewer turns, not a measured quantity.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Negative Results &amp; Known Limitations</h2>
+      <ul>
+        <li><strong>Congestion multiplier (<span class="mono">&kappa;</span>) showed no one-shot benefit:</strong> In both the ablation (<span class="mono">8&times;8_N8</span> and <span class="mono">10&times;10_N14</span>) and the warehouse aisle test (<span class="mono">N=10, 16</span>), removing the BPR congestion penalty (<span class="mono">&kappa;=0</span>) slightly <em>lowered</em> weighted cost <span class="mono">J</span> compared to <span class="mono">&kappa;=0.5</span> or <span class="mono">2.0</span>.</li>
+        <li><strong>Single-order (<span class="mono">K=1</span>) failures:</strong> On harder instances, a single random priority order frequently fails when an early robot parks on or blocks another robot's start/corridor.</li>
+        <li><strong>Discrete time &amp; 4-connected grid:</strong> Real AGVs have continuous kinematics, acceleration profiles, and battery curves not captured by 1-second steps.</li>
+        <li><strong>Citation hygiene:</strong> Unverified citations must be checked directly—<em>open each DOI before citing</em>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    AGV Router Explorer · Simulation only, with assumed parameters
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

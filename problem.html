@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problem &amp; Ideas — AGV Router Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="brand" href="index.html">AGV Router Explorer</a>
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">Dark mode</button>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      </div>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="problem.html" aria-current="page">Problem &amp; Ideas</a>
+        <a href="math.html">Math Explorer</a>
+        <a href="results.html">Results</a>
+        <a href="business.html">Business View</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="honesty.html">Honesty</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <h1>Problem &amp; Core Ideas</h1>
+    <p class="lead">How a warehouse grid becomes a time-expanded, heading-aware graph—and why reservations keep a fleet collision-free.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin-top:0;">1. Map as a Graph</h2>
+        <p>Each free cell is a vertex; adjacent cells are connected by directed edges of length <span class="mono">d = 1 m</span>. Blocked shelves or obstacles are removed.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;">2. Shortest Path (Dijkstra &amp; A*)</h2>
+        <p>Dijkstra explores outward by cost. A* adds a heuristic <span class="mono">h(v, heading)</span>; when <span class="mono">h</span> never overestimates, A* returns the exact optimal single-robot route.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;">3. Robots Have a Heading</h2>
+        <p>Arriving at a cell facing North is different from facing East. Turning by <span class="mono">&Delta;&theta;</span> costs rotation time, stop-start delay, and extra energy—so the state is <span class="mono">(cell, heading, step)</span>.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;">4. Time-Expanded Graph &amp; Reservations</h2>
+        <p>Each robot is planned one by one against a reservation table that forbids: (1) occupying the same cell at the same step, (2) swapping places along an edge, and (3) following too closely before the previous robot clears.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Interactive Route Comparison: Staircase vs L-Route</h2>
+      <p>Toggle between the two 6-metre routes and adjust speed, turn time, and turn energy to see how the physical model evaluates each move. <span class="badge badge-assumed">Toy parameters</span></p>
+      <div class="btn-row" role="group" aria-label="Select route">
+        <button id="btn-route-a" class="btn btn-primary" type="button">Route A: Staircase (5 turns)</button>
+        <button id="btn-route-b" class="btn" type="button">Route B: L-Route (1 turn)</button>
+      </div>
+
+      <div class="control-grid">
+        <div class="control-item">
+          <label for="p-speed">Speed v (m/s) <span id="lbl-speed" class="mono">0.50</span></label>
+          <input id="p-speed" type="range" min="0.2" max="1.0" step="0.05" value="0.5">
+        </div>
+        <div class="control-item">
+          <label for="p-tstop">Turn stop delay t_stop (s) <span id="lbl-tstop" class="mono">0.60</span></label>
+          <input id="p-tstop" type="range" min="0" max="2.0" step="0.1" value="0.6">
+        </div>
+        <div class="control-item">
+          <label for="p-beta">Turn energy &beta; (J/rad) <span id="lbl-beta" class="mono">1.20</span></label>
+          <input id="p-beta" type="range" min="0" max="3.0" step="0.1" value="1.2">
+        </div>
+        <div class="control-item">
+          <label for="p-gamma">Stop-start energy &gamma; (J) <span id="lbl-gamma" class="mono">0.90</span></label>
+          <input id="p-gamma" type="range" min="0" max="3.0" step="0.1" value="0.9">
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Distance</div><div class="kpi-val">6.0 m</div></div>
+        <div class="kpi"><div class="kpi-label">Turns</div><div id="kpi-turns" class="kpi-val">5</div></div>
+        <div class="kpi"><div class="kpi-label">Total Time</div><div id="kpi-time" class="kpi-val">22.85 s</div></div>
+        <div class="kpi"><div class="kpi-label">Total Energy</div><div id="kpi-energy" class="kpi-val">43.92 J</div></div>
+        <div class="kpi"><div class="kpi-label">Weighted Cost J</div><div id="kpi-cost" class="kpi-val">44.82</div></div>
+      </div>
+
+      <svg id="route-svg" class="chart" viewBox="0 0 420 210" role="img" aria-label="Interactive route diagram"></svg>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">How Reservations Resolve Collisions</h2>
+      <p>Robot 1 (orange) reserves its path first. Robot 2 (teal) waits one step at its cell before entering the shared corridor, avoiding a head-on swap or cell collision.</p>
+      <svg class="chart" viewBox="0 0 560 150" role="img" aria-label="Space-time reservation diagram showing Robot 2 waiting one step for Robot 1">
+        <line x1="60" y1="30" x2="520" y2="30" stroke="currentColor" stroke-opacity="0.25"/>
+        <line x1="60" y1="75" x2="520" y2="75" stroke="currentColor" stroke-opacity="0.25"/>
+        <line x1="60" y1="120" x2="520" y2="120" stroke="currentColor" stroke-opacity="0.25"/>
+        <text x="10" y="34" font-size="12" fill="currentColor">Cell C</text>
+        <text x="10" y="79" font-size="12" fill="currentColor">Cell B</text>
+        <text x="10" y="124" font-size="12" fill="currentColor">Cell A</text>
+        <!-- Time ticks -->
+        <text x="60" y="144" font-size="11" fill="currentColor">t=0</text>
+        <text x="170" y="144" font-size="11" fill="currentColor">t=1</text>
+        <text x="280" y="144" font-size="11" fill="currentColor">t=2</text>
+        <text x="390" y="144" font-size="11" fill="currentColor">t=3</text>
+        <text x="500" y="144" font-size="11" fill="currentColor">t=4</text>
+        <!-- Robot 1: A -> B -> C -->
+        <polyline fill="none" stroke="#d95f02" stroke-width="4" points="65,120 175,75 285,30 395,30"/>
+        <circle cx="65" cy="120" r="5" fill="#d95f02"/>
+        <circle cx="175" cy="75" r="5" fill="#d95f02"/>
+        <circle cx="285" cy="30" r="5" fill="#d95f02"/>
+        <!-- Robot 2: waits at C then goes C -> B -> A -->
+        <polyline fill="none" stroke="#007d79" stroke-width="4" stroke-dasharray="6,4" points="65,30 175,30 285,75 395,120"/>
+        <circle cx="65" cy="30" r="5" fill="#007d79"/>
+        <circle cx="175" cy="30" r="5" fill="#007d79"/>
+        <circle cx="285" cy="75" r="5" fill="#007d79"/>
+        <circle cx="395" cy="120" r="5" fill="#007d79"/>
+        <text x="95" y="20" font-size="11" fill="#007d79">Robot 2 waits 1 step</text>
+      </svg>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    AGV Router Explorer · Simulation only, with assumed parameters
+  </footer>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      let route = "A";
+      const btnA = document.getElementById("btn-route-a");
+      const btnB = document.getElementById("btn-route-b");
+      const sSpeed = document.getElementById("p-speed");
+      const sTstop = document.getElementById("p-tstop");
+      const sBeta = document.getElementById("p-beta");
+      const sGamma = document.getElementById("p-gamma");
+
+      function update() {
+        const v = parseFloat(sSpeed.value);
+        const tStop = parseFloat(sTstop.value);
+        const beta = parseFloat(sBeta.value);
+        const gamma = parseFloat(sGamma.value);
+        document.getElementById("lbl-speed").textContent = v.toFixed(2);
+        document.getElementById("lbl-tstop").textContent = tStop.toFixed(2);
+        document.getElementById("lbl-beta").textContent = beta.toFixed(2);
+        document.getElementById("lbl-gamma").textContent = gamma.toFixed(2);
+
+        const turns = route === "A" ? 5 : 1;
+        const d = 6.0;
+        const omega = 1.0, a0 = 3.0, a2 = 8.0, wt = 1.0, we = 0.5;
+        const th = Math.PI / 2;
+        const T = d / v + turns * (th / omega + tStop);
+        const E = (a0 + a2 * v * v) * d + turns * (beta * th + gamma);
+        const J = wt * T + we * E;
+
+        document.getElementById("kpi-turns").textContent = String(turns);
+        document.getElementById("kpi-time").textContent = T.toFixed(2) + " s";
+        document.getElementById("kpi-energy").textContent = E.toFixed(2) + " J";
+        document.getElementById("kpi-cost").textContent = J.toFixed(2);
+
+        const svg = document.getElementById("route-svg");
+        svg.innerHTML = "";
+        const g = window.AGV.svgEl("g", { transform: "translate(90,20)" });
+        for (let i = 0; i <= 3; i++) {
+          g.appendChild(window.AGV.svgEl("line", { x1: 0, y1: i * 50, x2: 240, y2: i * 50, stroke: "currentColor", "stroke-opacity": 0.2 }));
+          g.appendChild(window.AGV.svgEl("line", { x1: i * 80, y1: 0, x2: i * 80, y2: 150, stroke: "currentColor", "stroke-opacity": 0.2 }));
+        }
+        const pts = route === "A"
+          ? "0,150 80,150 80,100 160,100 160,50 240,50 240,0"
+          : "0,150 240,150 240,0";
+        const color = route === "A" ? "#d95f02" : "#007d79";
+        g.appendChild(window.AGV.svgEl("polyline", { fill: "none", stroke: color, "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round", points: pts }));
+        const turnPts = route === "A"
+          ? [[80, 150], [80, 100], [160, 100], [160, 50], [240, 50]]
+          : [[240, 150]];
+        for (const [cx, cy] of turnPts) {
+          g.appendChild(window.AGV.svgEl("circle", { cx, cy, r: 5, fill: "#d95f02" }));
+        }
+        svg.appendChild(g);
+      }
+
+      btnA.addEventListener("click", () => {
+        route = "A";
+        btnA.className = "btn btn-primary";
+        btnB.className = "btn";
+        update();
+      });
+      btnB.addEventListener("click", () => {
+        route = "B";
+        btnB.className = "btn btn-primary";
+        btnA.className = "btn";
+        update();
+      });
+      [sSpeed, sTstop, sBeta, sGamma].forEach(el => el.addEventListener("input", update));
+      update();
+    })();
+  </script>
+</body>
+</html>

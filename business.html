@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Business View — AGV Router Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="brand" href="index.html">AGV Router Explorer</a>
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">Dark mode</button>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      </div>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="problem.html">Problem &amp; Ideas</a>
+        <a href="math.html">Math Explorer</a>
+        <a href="results.html">Results</a>
+        <a href="business.html" aria-current="page">Business View</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="honesty.html">Honesty</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <h1>Business View: Time–Energy Trade-Off Estimator</h1>
+    <div class="banner">
+      <strong>Estimate from a simulation on toy parameters.</strong> All operational inputs below are <em>illustrative assumptions, not measured</em>. Energy is converted from joules via <span class="mono">kWh = J / 3.6&times;10^6</span>.
+    </div>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Assumptions <span class="badge badge-assumed">Illustrative assumptions, not measured</span></h2>
+      <div class="control-grid">
+        <div class="control-item">
+          <label for="b-fleet">Fleet size (robots)</label>
+          <input id="b-fleet" type="number" min="1" max="200" step="1" value="10">
+        </div>
+        <div class="control-item">
+          <label for="b-hours">Operating hours per day</label>
+          <input id="b-hours" type="number" min="1" max="24" step="0.5" value="8">
+        </div>
+        <div class="control-item">
+          <label for="b-tariff">Electricity tariff (&#8377; / kWh)</label>
+          <input id="b-tariff" type="number" min="0" step="0.5" value="8">
+        </div>
+        <div class="control-item">
+          <label for="b-opcost">Operating cost (&#8377; / robot-hour)</label>
+          <input id="b-opcost" type="number" min="0" step="5" value="120">
+        </div>
+        <div class="control-item">
+          <label for="b-preset">Planner comparison preset (from <span class="mono">results/ablation.json</span>)</label>
+          <select id="b-preset">
+            <option value="F_B1_dist">Full (w_e=0.5) vs Distance-only B1</option>
+            <option value="G_fair_B1">Full (w_e=0.5) vs Fair Distance-only B1</option>
+            <option value="C_no_speed">Full (w_e=0.5) vs Fixed Speed (0.5 m/s)</option>
+            <option value="E_B2_turn">Full (w_e=0.5) vs Turn-only B2 (w_e=0)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Measured Simulation Trade-Off &amp; Illustrative Annual Range</h2>
+      <p>
+        Notice the time–energy trade-off: for example, fixed speed (<span class="mono">C_no_speed</span>) can be slightly <em>faster</em> in drive time while using <em>more</em> energy than Full (<span class="mono">w_e=0.5</span>), whereas distance-only (<span class="mono">B1</span>) is worse on both time and energy under toy parameters. We report the range across the two tested scenarios (<span class="mono">8&times;8_N8</span> and <span class="mono">10&times;10_N14</span>).
+      </p>
+      <div id="b-output" class="kpi-grid"></div>
+      <div id="b-table" class="table-wrap"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    AGV Router Explorer · Estimate from a simulation on toy parameters
+  </footer>
+  <script src="app.js"></script>
+  <script>
+    (async function () {
+      let abl = null;
+      try {
+        abl = await fetch("results/ablation.json").then(r => r.json());
+      } catch (e) {
+        document.getElementById("b-table").innerHTML = "<p>Could not load results/ablation.json.</p>";
+        return;
+      }
+
+      const elFleet = document.getElementById("b-fleet");
+      const elHours = document.getElementById("b-hours");
+      const elTariff = document.getElementById("b-tariff");
+      const elOpcost = document.getElementById("b-opcost");
+      const elPreset = document.getElementById("b-preset");
+
+      function update() {
+        const fleet = Math.max(1, parseFloat(elFleet.value) || 10);
+        const hours = Math.max(0.5, parseFloat(elHours.value) || 8);
+        const tariff = Math.max(0, parseFloat(elTariff.value) || 8);
+        const opcost = Math.max(0, parseFloat(elOpcost.value) || 120);
+        const varKey = elPreset.value;
+
+        const rows = [];
+        for (const scen of ["8x8_N8", "10x10_N14"]) {
+          const comp = abl.summaries[scen].comparisons.find(c => c.var_key === varKey && c.ref_key === "A_full");
+          if (!comp) continue;
+          // In ablation.json, dT_pct and dE_pct are (variant - A_full) / A_full * 100.
+          // So A_full relative to variant is: change = -d / (100 + d) * 100
+          const timeChangePct = -(comp.dT_pct / (100 + comp.dT_pct)) * 100;
+          const energyChangePct = -(comp.dE_pct / (100 + comp.dE_pct)) * 100;
+
+          // Estimate baseline energy per robot-hour from A_full runs in this scenario
+          const runsA = abl.runs.filter(r => r.scenario === scen && r.variant === "A_full" && r.solved);
+          const meanE_J = runsA.reduce((s, r) => s + r.energy, 0) / runsA.length;
+          const meanT_s = runsA.reduce((s, r) => s + r.time, 0) / runsA.length;
+          const kwhPerRobotHour = (meanE_J / 3.6e6) * (3600 / meanT_s);
+          const annualRobotHours = fleet * hours * 300;
+          const annualElecDeltaRs = annualRobotHours * kwhPerRobotHour * (-energyChangePct / 100) * tariff;
+          const annualTimeDeltaRs = annualRobotHours * (-timeChangePct / 100) * opcost;
+          rows.push({ scen, n: comp.n, timeChangePct, energyChangePct, annualElecDeltaRs, annualTimeDeltaRs });
+        }
+
+        const tMin = Math.min(...rows.map(r => r.timeChangePct));
+        const tMax = Math.max(...rows.map(r => r.timeChangePct));
+        const eMin = Math.min(...rows.map(r => r.energyChangePct));
+        const eMax = Math.max(...rows.map(r => r.energyChangePct));
+        const rsMin = Math.min(...rows.map(r => r.annualElecDeltaRs + r.annualTimeDeltaRs));
+        const rsMax = Math.max(...rows.map(r => r.annualElecDeltaRs + r.annualTimeDeltaRs));
+
+        document.getElementById("b-output").innerHTML = `
+          <div class="kpi"><div class="kpi-label">Time Change Range (A_full vs preset)</div><div class="kpi-val">${tMin.toFixed(2)}% to ${tMax.toFixed(2)}%</div></div>
+          <div class="kpi"><div class="kpi-label">Energy Change Range (A_full vs preset)</div><div class="kpi-val">${eMin.toFixed(2)}% to ${eMax.toFixed(2)}%</div></div>
+          <div class="kpi"><div class="kpi-label">Illustrative Annual Net Range (300 days)</div><div class="kpi-val">&#8377;${Math.round(rsMin).toLocaleString()} to &#8377;${Math.round(rsMax).toLocaleString()}</div></div>
+        `;
+
+        let tbl = "<table><thead><tr><th>Scenario</th><th>n</th><th>&Delta;Time (A_full vs preset)</th><th>&Delta;Energy (A_full vs preset)</th><th>Illustrative Annual Time Impact</th><th>Illustrative Annual Energy Impact</th></tr></thead><tbody>";
+        for (const r of rows) {
+          tbl += `<tr><td>${r.scen}</td><td>${r.n}</td><td class="mono">${r.timeChangePct.toFixed(2)}%</td><td class="mono">${r.energyChangePct.toFixed(2)}%</td><td class="mono">&#8377;${Math.round(r.annualTimeDeltaRs).toLocaleString()}/yr</td><td class="mono">&#8377;${Math.round(r.annualElecDeltaRs).toLocaleString()}/yr</td></tr>`;
+        }
+        tbl += "</tbody></table>";
+        document.getElementById("b-table").innerHTML = tbl;
+      }
+
+      [elFleet, elHours, elTariff, elOpcost, elPreset].forEach(el => el.addEventListener("input", update));
+      update();
+    })();
+  </script>
+</body>
+</html>

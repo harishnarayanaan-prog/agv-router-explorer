@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results — AGV Router Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="brand" href="index.html">AGV Router Explorer</a>
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">Dark mode</button>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      </div>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="problem.html">Problem &amp; Ideas</a>
+        <a href="math.html">Math Explorer</a>
+        <a href="results.html" aria-current="page">Results</a>
+        <a href="business.html">Business View</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="honesty.html">Honesty</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <h1>Simulation Results</h1>
+    <p class="lead">
+      All charts and tables below are rendered directly from <span class="mono">results/*.json</span>. <span class="badge badge-assumed">Toy parameters, simulation only</span>
+    </p>
+    <p style="font-size:0.88rem; color:var(--text-muted);">
+      <strong>Statistics conventions:</strong> Differences are <span class="mono">variant &minus; reference</span> (positive = variant worse). Relative % = mean difference / mean reference over the same paired seeds (<span class="mono">n</span> shown). Waits are reported in absolute steps only. Error bars are 95% t-intervals; p-values are Holm-adjusted within each scenario. Success counts are reported separately.
+    </p>
+
+    <section class="card">
+      <h2 style="margin-top:0;">1. Certified Gap vs Fleet Size (8&times;8 map, 30 seeds)</h2>
+      <p>Mean certified gap bound <span class="mono">(C_PP &minus; LB) / LB</span> with 95% CI, comparing <span class="mono">K=1</span> vs <span class="mono">K=10</span> random priority orders.</p>
+      <svg id="lb-svg" class="chart" viewBox="0 0 640 250" role="img" aria-label="Certified gap versus fleet size"></svg>
+      <div id="lb-table" class="table-wrap"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">2. Ablation Forest Plot (&Delta;J% vs Full Model A)</h2>
+      <p>Paired differences (<span class="mono">variant &minus; A_full</span>; positive means variant is worse). Removing congestion (<span class="mono">B_no_cong</span>) slightly <em>lowered</em> cost—a negative result for the congestion term.</p>
+      <svg id="ablation-svg" class="chart" viewBox="0 0 680 330" role="img" aria-label="Ablation forest plot"></svg>
+      <div id="ablation-table" class="table-wrap"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">3. Runtime Scaling (12&times;12 map, 20 seeds per N)</h2>
+      <svg id="scaling-svg" class="chart" viewBox="0 0 640 230" role="img" aria-label="Runtime scaling chart"></svg>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">4. Warehouse Aisle Congestion Test <span class="badge badge-neg">Negative Result</span></h2>
+      <p>Comparing <span class="mono">&kappa; = 0.0</span> and <span class="mono">&kappa; = 2.0</span> against reference <span class="mono">&kappa; = 0.5</span> on a 14&times;9 aisle map (30 seeds). Removing congestion (<span class="mono">&kappa;=0</span>) outperformed <span class="mono">&kappa;=0.5</span>.</p>
+      <div id="warehouse-table" class="table-wrap"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">5. Speed Selection Verification</h2>
+      <p>Checking that the planner picks the exact discrete best speed rather than rounding <span class="mono">v*</span>.</p>
+      <div id="speed-table" class="table-wrap"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    AGV Router Explorer · Toy parameters, simulation only
+  </footer>
+  <script src="app.js"></script>
+  <script>
+    (async function () {
+      try {
+        const [lb, abl, scl, wh, spd] = await Promise.all([
+          fetch("results/lowerbound.json").then(r => r.json()),
+          fetch("results/ablation.json").then(r => r.json()),
+          fetch("results/scaling.json").then(r => r.json()),
+          fetch("results/warehouse.json").then(r => r.json()),
+          fetch("results/speed_check.json").then(r => r.json())
+        ]);
+        renderLB(lb.summary);
+        renderAblation(abl.summaries);
+        renderScaling(scl.summary);
+        renderWarehouse(wh.summaries);
+        renderSpeed(spd.runs);
+      } catch (err) {
+        document.getElementById("lb-table").innerHTML = "<p>Could not load results JSON (serve over HTTP/HTTPS).</p>";
+      }
+
+      function renderLB(rows) {
+        const svg = document.getElementById("lb-svg");
+        const W = 640, H = 250, pad = { l: 55, r: 20, t: 20, b: 36 };
+        const maxY = Math.max(...rows.map(r => r.ci_high_pct)) * 1.1;
+        const sx = n => pad.l + ((n - 3) / 8) * (W - pad.l - pad.r);
+        const sy = y => H - pad.b - (y / maxY) * (H - pad.t - pad.b);
+
+        svg.appendChild(window.AGV.svgEl("line", { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: "currentColor", "stroke-opacity": 0.4 }));
+        svg.appendChild(window.AGV.svgEl("line", { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: "currentColor", "stroke-opacity": 0.4 }));
+
+        for (const [kVal, col, dx] of [[1, "#d95f02", -6], [10, "#007d79", 6]]) {
+          const sub = rows.filter(r => r.K === kVal);
+          const pts = sub.map(r => (sx(r.N) + dx).toFixed(1) + "," + sy(r.mean_gap_pct).toFixed(1)).join(" ");
+          svg.appendChild(window.AGV.svgEl("polyline", { fill: "none", stroke: col, "stroke-width": 2.5, points: pts }));
+          for (const r of sub) {
+            const cx = sx(r.N) + dx;
+            svg.appendChild(window.AGV.svgEl("line", { x1: cx, y1: sy(r.ci_low_pct), x2: cx, y2: sy(r.ci_high_pct), stroke: col, "stroke-width": 2 }));
+            svg.appendChild(window.AGV.svgEl("circle", { cx, cy: sy(r.mean_gap_pct), r: 4.5, fill: col }));
+          }
+        }
+        for (const n of [4, 6, 8, 10]) {
+          const t = window.AGV.svgEl("text", { x: sx(n), y: H - pad.b + 16, "text-anchor": "middle", "font-size": 11, fill: "currentColor" });
+          t.textContent = "N=" + n;
+          svg.appendChild(t);
+        }
+        const leg = window.AGV.svgEl("text", { x: pad.l + 10, y: pad.t + 12, "font-size": 11, fill: "currentColor" });
+        leg.textContent = "Orange: K=1 · Teal: K=10 (mean % gap + 95% CI)";
+        svg.appendChild(leg);
+
+        let html = "<table><thead><tr><th>N</th><th>K</th><th>Solved</th><th>Mean Gap % (95% CI)</th><th>Max Gap %</th></tr></thead><tbody>";
+        for (const r of rows) {
+          html += `<tr><td>${r.N}</td><td>${r.K}</td><td>${r.solved}/${r.total}</td><td class="mono">${r.mean_gap_pct.toFixed(2)}% [${r.ci_low_pct.toFixed(2)}, ${r.ci_high_pct.toFixed(2)}]</td><td class="mono">${r.max_gap_pct.toFixed(2)}%</td></tr>`;
+        }
+        html += "</tbody></table>";
+        document.getElementById("lb-table").innerHTML = html;
+      }
+
+      function renderAblation(summaries) {
+        const items = [];
+        for (const scen of ["8x8_N8", "10x10_N14"]) {
+          for (const c of summaries[scen].comparisons) {
+            if (c.ref_key === "A_full") items.push(c);
+          }
+        }
+        const svg = document.getElementById("ablation-svg");
+        const W = 680, rowH = 22, top = 26, padL = 210, padR = 30;
+        const allVals = items.flatMap(c => [c.dJ_pct_ci_low, c.dJ_pct_ci_high]);
+        const minX = Math.min(-1, ...allVals) - 0.5, maxX = Math.max(9, ...allVals) + 0.5;
+        const sx = v => padL + ((v - minX) / (maxX - minX)) * (W - padL - padR);
+        svg.setAttribute("viewBox", `0 0 ${W} ${top + items.length * rowH + 30}`);
+
+        svg.appendChild(window.AGV.svgEl("line", { x1: sx(0), y1: top - 6, x2: sx(0), y2: top + items.length * rowH, stroke: "currentColor", "stroke-dasharray": "4,3", "stroke-opacity": 0.6 }));
+
+        items.forEach((c, idx) => {
+          const y = top + idx * rowH + 10;
+          const lbl = window.AGV.svgEl("text", { x: 8, y: y + 4, "font-size": 11, fill: "currentColor" });
+          lbl.textContent = `${c.scenario}: ${c.comparison} (n=${c.n})`;
+          svg.appendChild(lbl);
+
+          const col = c.dJ_pct < 0 ? "#007d79" : "#d95f02";
+          svg.appendChild(window.AGV.svgEl("line", { x1: sx(c.dJ_pct_ci_low), y1: y, x2: sx(c.dJ_pct_ci_high), y2: y, stroke: col, "stroke-width": 2 }));
+          svg.appendChild(window.AGV.svgEl("circle", { cx: sx(c.dJ_pct), cy: y, r: 4, fill: col }));
+        });
+
+        let html = "<table><thead><tr><th>Scenario</th><th>Comparison (var &minus; ref)</th><th>n</th><th>Ref solved / Var failed</th><th>&Delta;J % (95% CI)</th><th>&Delta;Waits (steps)</th><th>p (Holm)</th></tr></thead><tbody>";
+        for (const scen of ["8x8_N8", "10x10_N14"]) {
+          for (const c of summaries[scen].comparisons) {
+            html += `<tr><td>${scen}</td><td>${c.comparison}</td><td>${c.n}</td><td>${c.ref_solved_var_failed}</td><td class="mono">${c.dJ_pct.toFixed(2)}% [${c.dJ_pct_ci_low.toFixed(2)}, ${c.dJ_pct_ci_high.toFixed(2)}]</td><td class="mono">${c.d_waits_abs.toFixed(2)}</td><td class="mono">${c.p_holm_J.toExponential(2)}</td></tr>`;
+          }
+        }
+        html += "</tbody></table>";
+        document.getElementById("ablation-table").innerHTML = html;
+      }
+
+      function renderScaling(rows) {
+        const svg = document.getElementById("scaling-svg");
+        const W = 640, H = 230, pad = { l: 55, r: 20, t: 20, b: 36 };
+        const maxT = Math.max(...rows.map(r => r.mean_time_s)) * 1.15;
+        const sx = n => pad.l + ((n - 2) / 18) * (W - pad.l - pad.r);
+        const sy = t => H - pad.b - (t / maxT) * (H - pad.t - pad.b);
+        svg.appendChild(window.AGV.svgEl("line", { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: "currentColor", "stroke-opacity": 0.4 }));
+        svg.appendChild(window.AGV.svgEl("line", { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: "currentColor", "stroke-opacity": 0.4 }));
+        for (const [kVal, col] of [[1, "#d95f02"], [10, "#0f62fe"]]) {
+          const sub = rows.filter(r => r.K === kVal);
+          const pts = sub.map(r => sx(r.N).toFixed(1) + "," + sy(r.mean_time_s).toFixed(1)).join(" ");
+          svg.appendChild(window.AGV.svgEl("polyline", { fill: "none", stroke: col, "stroke-width": 2.5, points: pts }));
+          for (const r of sub) {
+            svg.appendChild(window.AGV.svgEl("circle", { cx: sx(r.N), cy: sy(r.mean_time_s), r: 4, fill: col }));
+          }
+        }
+        const leg = window.AGV.svgEl("text", { x: pad.l + 10, y: pad.t + 12, "font-size": 11, fill: "currentColor" });
+        leg.textContent = "Orange: K=1 · Blue: K=10 (mean Python planning time in seconds, 12x12 map)";
+        svg.appendChild(leg);
+      }
+
+      function renderWarehouse(summaries) {
+        let html = "<table><thead><tr><th>N</th><th>&kappa; vs 0.5</th><th>Solved (&kappa;=0 / 0.5 / 2)</th><th>Metric</th><th>n</th><th>Diff (95% CI)</th><th>Rel %</th><th>p (Holm)</th></tr></thead><tbody>";
+        for (const nKey of ["10", "16"]) {
+          const s = summaries[nKey];
+          const sc = s.solved_counts;
+          const scStr = `${sc["0.0"]}/30, ${sc["0.5"]}/30, ${sc["2.0"]}/30`;
+          for (const c of s.comparisons) {
+            if (c.metric === "J" || c.metric === "waits") {
+              html += `<tr><td>${c.N}</td><td>&kappa;=${c.kappa}</td><td>${scStr}</td><td>${c.metric}</td><td>${c.n}</td><td class="mono">${c.diff_mean.toFixed(3)} [${c.ci_low.toFixed(3)}, ${c.ci_high.toFixed(3)}]</td><td class="mono">${c.rel_pct === null ? "— (abs steps)" : c.rel_pct.toFixed(2) + "%"}</td><td class="mono">${c.p_holm.toExponential(2)}</td></tr>`;
+            }
+          }
+        }
+        html += "</tbody></table>";
+        document.getElementById("warehouse-table").innerHTML = html;
+      }
+
+      function renderSpeed(runs) {
+        let html = "<table><thead><tr><th>w_e</th><th>v* (m/s)</th><th>Best Level</th><th>Nearest Level</th><th>Planner Picked</th><th>Matches Best?</th></tr></thead><tbody>";
+        for (const r of runs) {
+          html += `<tr><td class="mono">${r.w_e}</td><td class="mono">${r.v_star === null ? "∞" : r.v_star.toFixed(3)}</td><td class="mono">${r.best_level}</td><td class="mono">${r.nearest_level}</td><td class="mono">${r.planner_speed}</td><td>${r.matches_best ? "Yes" : "No"}</td></tr>`;
+        }
+        html += "</tbody></table>";
+        document.getElementById("speed-table").innerHTML = html;
+      }
+    })();
+  </script>
+</body>
+</html>
