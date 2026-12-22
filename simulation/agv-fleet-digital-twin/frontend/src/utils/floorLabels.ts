@@ -116,7 +116,9 @@ export function buildFloorAnnotations(
     });
   });
 
-  const activeRoutes = selectedAgv !== null ? routes.filter((r) => r.agv_id === selectedAgv) : routes;
+  // In dense fleets (> 3 AGVs), show floor labels only for the selected AGV (default AGV-0) to prevent overlap
+  const effectiveAgv = selectedAgv !== null ? selectedAgv : (routes.length > 3 ? 0 : null);
+  const activeRoutes = effectiveAgv !== null ? routes.filter((r) => r.agv_id === effectiveAgv) : routes;
 
   for (const r of activeRoutes) {
     const col = agvColor(r.agv_id);

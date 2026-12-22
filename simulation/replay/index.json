@@ -1,0 +1,70 @@
+{
+  "scenarios": [
+    {
+      "id": "scenario_1_heading_astar",
+      "title": "1. Single AGV Heading-Aware A*",
+      "subtitle": "Demonstrates heading state (v, theta, t), turn penalties, and discrete speed choice",
+      "width": 8,
+      "height": 8,
+      "default_k": 1,
+      "default_strategy": "random",
+      "default_repair": false,
+      "default_seed": 101
+    },
+    {
+      "id": "scenario_2_reservation_coord",
+      "title": "2. Multi-AGV Reservation Coordination",
+      "subtitle": "Shared narrow corridor with siding: vertex, edge-swap, waiting, and goal-parking",
+      "width": 7,
+      "height": 5,
+      "default_k": 5,
+      "default_strategy": "random",
+      "default_repair": false,
+      "default_seed": 202
+    },
+    {
+      "id": "scenario_3_best_of_k",
+      "title": "3. Best-of-K Priority Order Search",
+      "subtitle": "Evaluates K candidate priority orders and selects the lowest J_search feasible plan",
+      "width": 8,
+      "height": 8,
+      "default_k": 10,
+      "default_strategy": "random",
+      "default_repair": false,
+      "default_seed": 5000
+    },
+    {
+      "id": "scenario_4_local_repair",
+      "title": "4. Local Path Repair (repair_v3)",
+      "subtitle": "LNS-style 2-agent removal and replanning preserving unaffected routes",
+      "width": 8,
+      "height": 8,
+      "default_k": 10,
+      "default_strategy": "random",
+      "default_repair": true,
+      "default_seed": 8000
+    },
+    {
+      "id": "scenario_5_dynamic_blockage",
+      "title": "5. Dynamic Blockage & Recovery",
+      "subtitle": "Mid-execution edge blockage triggering graph mutation and replan_blocked_edge()",
+      "width": 8,
+      "height": 8,
+      "default_k": 10,
+      "default_strategy": "random",
+      "default_repair": false,
+      "default_seed": 4000
+    },
+    {
+      "id": "scenario_6_complete_fleet",
+      "title": "6. Complete Multi-AGV Fleet Operation",
+      "subtitle": "End-to-end 10-AGV fleet with Best-of-K, local repair, playback, and interactive blockage",
+      "width": 10,
+      "height": 10,
+      "default_k": 10,
+      "default_strategy": "mixed",
+      "default_repair": true,
+      "default_seed": 5001
+    }
+  ]
+}
