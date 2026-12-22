@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: agv-fleet-digital-twin-api
+    runtime: docker
+    dockerfilePath: ./simulation/agv-fleet-digital-twin/backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://harishnarayanaan-prog.github.io
+      - key: AGV_RESEARCH_PYTHON
+        value: /app/python

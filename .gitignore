@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 results/*.tmp
 data/raw/
+simulation/agv-fleet-digital-twin/frontend/node_modules/
+
